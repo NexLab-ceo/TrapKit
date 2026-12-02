@@ -1,9 +1,10 @@
 package dev.yevqo.trapkit;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;\nimport dev.yevqo.trapkit.data.WaypointRuntime;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -28,7 +29,9 @@ public final class TrapKitClient implements ClientModInitializer {
     );
 
     @Override
-    public void onInitializeClient() {\n        WaypointRuntime.reload();\n        WaypointHud.register();
+    public void onInitializeClient() {
+        WaypointRuntime.reload();
+        WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
                 if (client.screen == null) {
