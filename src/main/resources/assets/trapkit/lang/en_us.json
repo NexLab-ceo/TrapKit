@@ -1,4 +1,5 @@
 {
   "key.category.trapkit.main": "TrapKit",
-  "key.trapkit.open_menu": "Open TrapKit menu"
+  "key.trapkit.open_menu": "Open TrapKit menu",
+  "key.trapkit.mark_block": "Mark targeted block"
 }
