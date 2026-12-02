@@ -1,6 +1,5 @@
 package dev.yevqo.trapkit;
 
-import dev.yevqo.trapkit.data.WWaypointsImporter;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
@@ -19,7 +18,7 @@ public final class WaypointHud {
                     Minecraft client = Minecraft.getInstance();
                     if (client.player == null || client.level == null || client.options.hideGui) return;
 
-                    String dimension = client.level.dimension().location().toString();
+                    String dimension = client.level.dimension().identifier().toString();
                     var nearest = WaypointRuntime.visibleWaypoints(dimension).stream()
                             .sorted(Comparator.comparingDouble(point ->
                                     client.player.distanceToSqr(point.x(), point.y(), point.z())))
