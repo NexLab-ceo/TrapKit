@@ -1,0 +1,78 @@
+package dev.yevqo.trapkit.data;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Persistent, isolated storage for imported world/server waypoint profiles. */
+public final class WaypointProfileStore {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path ROOT = FabricLoader.getInstance().getConfigDir().resolve("trapkit/profiles");
+
+    private WaypointProfileStore() {}
+
+    public record Profile(String key, String name, String source, String dimension,
+                          String importedAt, List<WWaypointsImporter.ImportedWaypoint> waypoints) {
+        public Profile {
+            waypoints = List.copyOf(waypoints);
+        }
+    }
+
+    public static Profile importFile(WWaypointsFolderScanner.SourceFile source, String dimension)
+            throws IOException {
+        WWaypointsImporter.ImportResult result = WWaypointsImporter.read(source.file(), dimension);
+        String key = safeKey(source.profileKey());
+        String displayName = source.scope().equals("Default")
+                ? source.file().getFileName().toString()
+                : source.scope().replace('\\', '/');
+        Profile profile = new Profile(key, displayName, source.file().toAbsolutePath().toString(),
+                dimension, Instant.now().toString(), result.waypoints());
+        save(profile);
+        return profile;
+    }
+
+    public static void save(Profile profile) throws IOException {
+        Path root = ROOT.toAbsolutePath().normalize();
+        Path target = root.resolve(safeKey(profile.key())).resolve("profile.json").normalize();
+        if (!target.startsWith(root)) throw new IOException("Invalid profile path");
+        Files.createDirectories(target.getParent());
+        Files.writeString(target, GSON.toJson(profile), StandardCharsets.UTF_8);
+    }
+
+    public static List<Profile> loadAll() throws IOException {
+        List<Profile> profiles = new ArrayList<>();
+        if (!Files.isDirectory(ROOT)) return profiles;
+        try (var files = Files.walk(ROOT)) {
+            files.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().equals("profile.json"))
+                    .sorted()
+                    .forEach(path -> {
+                        try {
+                            Profile profile = GSON.fromJson(
+                                    Files.readString(path, StandardCharsets.UTF_8), Profile.class);
+                            if (profile != null) profiles.add(profile);
+                        } catch (RuntimeException | IOException ignored) {
+                            // A damaged profile is isolated; other profiles remain usable.
+                        }
+                    });
+        }
+        return List.copyOf(profiles);
+    }
+
+    private static String safeKey(String key) {
+        String normalized = key == null ? "default" : key.replace('\\', '/').trim();
+        if (normalized.isEmpty() || normalized.equals(".")) return "default";
+        for (String part : normalized.split("/")) {
+            if (part.equals("..") || part.isBlank()) throw new IllegalArgumentException("Invalid profile key");
+        }
+        return normalized;
+    }
+}
