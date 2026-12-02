@@ -57,7 +57,7 @@ public final class TrapKitClient implements ClientModInitializer {
                 lastProfileIdentity = identity;
             }
             WaypointWorldMarkers.submit();
-            while (MARK_BLOCK.consumeClick()) {
+            while (client.screen == null && MARK_BLOCK.consumeClick()) {
                 if (client.player != null && client.level != null
                         && client.hitResult instanceof BlockHitResult hit) {
                     BlockPos pos = hit.getBlockPos();
