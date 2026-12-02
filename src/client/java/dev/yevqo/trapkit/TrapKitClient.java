@@ -40,6 +40,7 @@ public final class TrapKitClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         WaypointRuntime.reload();
+        WaypointWorldMarkers.reloadManualMarkers();
         WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             WaypointWorldMarkers.submit();
@@ -53,6 +54,7 @@ public final class TrapKitClient implements ClientModInitializer {
                                 client.level.dimension().identifier().toString(),
                                 pos.getX(), pos.getY(), pos.getZ(), 0xFF55D6FF,
                                 BlockMarker.HighlightStyle.OUTLINE));
+                        WaypointWorldMarkers.reloadManualMarkers();
                         LOGGER.info("Saved block marker at {}", pos);
                     } catch (java.io.IOException exception) {
                         LOGGER.error("Could not save block marker", exception);
