@@ -89,11 +89,11 @@ public final class WWaypointsFolderScanner {
 
     private static String scopeOf(Path root, Path file) {
         Path relativeParent = root.relativize(file).getParent();
-        return relativeParent == null ? "Default" : relativeParent.toString().replace('\\\\', '/').replace('\\', '/');
+        return relativeParent == null ? "Default" : relativeParent.toString().replace('\\', '/');
     }
 
     private static String profileKey(String scope) {
-        String normalized = scope.replace('\\\\', '/').replace('\\', '/').toLowerCase(Locale.ROOT).trim();
+        String normalized = scope.replace('\\', '/').toLowerCase(Locale.ROOT).trim();
         return normalized.isEmpty() || normalized.equals(".") ? "default" : normalized;
     }
 }
