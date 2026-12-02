@@ -47,7 +47,7 @@ public final class WaypointProfilesScreen extends Screen {
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
         var active = WaypointRuntime.activeProfile();
         graphics.drawCenteredString(this.font,
-                Component.literal(active.map(p -> "Active: " + p.name() : "No active profile")),
+                Component.literal(active.map(p -> "Active: " + p.name()).orElse("No active profile")),
                 this.width / 2, 49, 0xFF9FC7FF);
         graphics.drawCenteredString(this.font,
                 Component.literal("Profiles are isolated by their source folder"),
