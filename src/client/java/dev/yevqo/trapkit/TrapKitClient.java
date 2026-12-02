@@ -33,6 +33,7 @@ public final class TrapKitClient implements ClientModInitializer {
         WaypointRuntime.reload();
         WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            WaypointWorldMarkers.submit();
             while (OPEN_MENU.consumeClick()) {
                 if (client.screen == null) {
                     client.setScreen(new TrapKitScreen());
