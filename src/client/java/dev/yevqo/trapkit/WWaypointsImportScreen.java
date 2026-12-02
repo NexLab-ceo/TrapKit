@@ -1,6 +1,5 @@
 package dev.yevqo.trapkit;
 
-import dev.yevqo.trapkit.data.WWaypointProfileStore;
 import dev.yevqo.trapkit.data.WWaypointsFolderScanner;
 import dev.yevqo.trapkit.data.WaypointProfileStore;
 import net.minecraft.client.gui.GuiGraphics;
