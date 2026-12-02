@@ -28,7 +28,7 @@ public final class TrapKitClient implements ClientModInitializer {
     );
 
     @Override
-    public void onInitializeClient() {
+    public void onInitializeClient() {\n        WaypointRuntime.reload();\n        WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (OPEN_MENU.consumeClick()) {
                 if (client.screen == null) {
