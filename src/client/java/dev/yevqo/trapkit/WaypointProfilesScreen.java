@@ -35,6 +35,9 @@ public final class WaypointProfilesScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Import wWaypoints"), button ->
                 this.minecraft.setScreen(new WWaypointsImportScreen()))
                 .bounds(center + 5, this.height - 68, 165, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Block markers"), button ->
+                this.minecraft.setScreen(new BlockMarkersScreen()))
+                .bounds(center - 70, this.height - 96, 140, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new TrapKitScreen()))
                 .bounds(center - 70, this.height - 38, 140, 22).build());
