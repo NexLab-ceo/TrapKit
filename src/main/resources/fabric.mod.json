@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "trapkit",
+  "version": "${version}",
+  "name": "TrapKit",
+  "description": "A client-side toolkit for trap planning, waypoints, routes and schematic previews.",
+  "authors": ["TrapKit contributors"],
+  "contact": {"sources": "https://github.com/NexLab-ceo/TrapKit"},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["dev.yevqo.trapkit.TrapKitClient"]},
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.1"
+  }
+}
