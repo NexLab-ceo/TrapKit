@@ -25,14 +25,13 @@ public final class WaypointProfilesScreen extends Screen {
             String label = profile.name() + "  (" + profile.waypoints().size() + ")";
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
                 WaypointRuntime.select(key);
-                this.init(this.minecraft, this.width, this.height);
+                this.minecraft.setScreen(new WaypointProfilesScreen());
             }).bounds(center - 170, y, 340, 22).build());
             y += 27;
         }
-        addRenderableWidget(Button.builder(Component.literal("Reload profiles"), button -> {
-            WaypointRuntime.reload();
-            this.init(this.minecraft, this.width, this.height);
-        }).bounds(center - 170, this.height - 68, 165, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Reload profiles"), button ->
+            this.minecraft.setScreen(new WaypointProfilesScreen()))
+            .bounds(center - 170, this.height - 68, 165, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Import wWaypoints"), button ->
                 this.minecraft.setScreen(new WWaypointsImportScreen()))
                 .bounds(center + 5, this.height - 68, 165, 22).build());
