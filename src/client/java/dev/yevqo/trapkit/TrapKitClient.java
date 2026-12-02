@@ -1,11 +1,15 @@
 package dev.yevqo.trapkit;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.yevqo.trapkit.data.BlockMarker;
+import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +21,11 @@ public final class TrapKitClient implements ClientModInitializer {
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(MOD_ID, "main")
+    );
+
+    private static final KeyMapping MARK_BLOCK = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.trapkit.mark_block", InputConstants.Type.KEYSYM,
+                    InputConstants.KEY_M, CATEGORY)
     );
 
     private static final KeyMapping OPEN_MENU = KeyBindingHelper.registerKeyBinding(
@@ -34,6 +43,22 @@ public final class TrapKitClient implements ClientModInitializer {
         WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             WaypointWorldMarkers.submit();
+            while (MARK_BLOCK.consumeClick()) {
+                if (client.player != null && client.level != null
+                        && client.hitResult instanceof BlockHitResult hit) {
+                    BlockPos pos = hit.getBlockPos();
+                    try {
+                        BlockMarkerStore.add(new BlockMarker(null,
+                                client.level.getBlockState(pos).getBlock().toString(),
+                                client.level.dimension().identifier().toString(),
+                                pos.getX(), pos.getY(), pos.getZ(), 0xFF55D6FF,
+                                BlockMarker.HighlightStyle.OUTLINE));
+                        LOGGER.info("Saved block marker at {}", pos);
+                    } catch (java.io.IOException exception) {
+                        LOGGER.error("Could not save block marker", exception);
+                    }
+                }
+            }
             while (OPEN_MENU.consumeClick()) {
                 if (client.screen == null) {
                     client.setScreen(new TrapKitScreen());
