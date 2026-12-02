@@ -20,7 +20,7 @@ public final class WaypointProfilesScreen extends Screen {
         int y = 78;
         int shown = 0;
         for (WaypointProfileStore.Profile profile : WaypointRuntime.profiles()) {
-            if (shown++ >= 8) break;
+            if (shown++ >= 6) break;
             String key = profile.key();
             String label = profile.name() + "  (" + profile.waypoints().size() + ")";
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
