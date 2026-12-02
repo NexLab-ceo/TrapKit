@@ -138,8 +138,27 @@ public final class WWaypointsImporter {
         float hue = (float) (h - Math.floor(h));
         float saturation = (float) clamp(s);
         float value = (float) clamp(v);
-        int rgb = java.awt.Color.HSBtoRGB(hue, saturation, value);
-        return 0xFF000000 | (rgb & 0x00FFFFFF);
+        double scaledHue = hue * 6.0;
+        int sector = (int) Math.floor(scaledHue);
+        double fraction = scaledHue - sector;
+        double p = value * (1.0 - saturation);
+        double q = value * (1.0 - saturation * fraction);
+        double t = value * (1.0 - saturation * (1.0 - fraction));
+        double red;
+        double green;
+        double blue;
+        switch (sector % 6) {
+            case 0 -> { red = value; green = t; blue = p; }
+            case 1 -> { red = q; green = value; blue = p; }
+            case 2 -> { red = p; green = value; blue = t; }
+            case 3 -> { red = p; green = q; blue = value; }
+            case 4 -> { red = t; green = p; blue = value; }
+            default -> { red = value; green = p; blue = q; }
+        }
+        int r = (int) Math.round(red * 255.0);
+        int g = (int) Math.round(green * 255.0);
+        int b = (int) Math.round(blue * 255.0);
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     private static double clamp(double value) {
