@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 /** Client-only entrypoint: no server installation is required. */
 public final class TrapKitClient implements ClientModInitializer {
     public static final String MOD_ID = "trapkit";
+    private static String lastProfileIdentity = "";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
@@ -43,6 +44,18 @@ public final class TrapKitClient implements ClientModInitializer {
         WaypointWorldMarkers.reloadManualMarkers();
         WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            String identity = null;
+            if (client.getCurrentServer() != null) {
+                identity = client.getCurrentServer().ip;
+            } else if (client.getSingleplayerServer() != null) {
+                identity = client.getSingleplayerServer().getWorldData().getLevelName();
+            }
+            if (identity == null) {
+                lastProfileIdentity = "";
+            } else if (!identity.equals(lastProfileIdentity)) {
+                WaypointRuntime.selectForIdentity(identity);
+                lastProfileIdentity = identity;
+            }
             WaypointWorldMarkers.submit();
             while (MARK_BLOCK.consumeClick()) {
                 if (client.player != null && client.level != null
