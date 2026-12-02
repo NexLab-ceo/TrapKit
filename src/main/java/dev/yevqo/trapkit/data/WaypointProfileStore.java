@@ -33,8 +33,20 @@ public final class WaypointProfileStore {
         String displayName = source.scope().equals("Default")
                 ? source.file().getFileName().toString()
                 : source.scope().replace('\\', '/');
+        List<WWaypointsImporter.ImportedWaypoint> merged = new ArrayList<>();
+        for (Profile existing : loadAll()) {
+            if (existing.key().equals(key)) {
+                merged.addAll(existing.waypoints());
+                break;
+            }
+        }
+        java.util.Set<java.util.UUID> knownIds = new java.util.HashSet<>();
+        for (WWaypointsImporter.ImportedWaypoint waypoint : merged) knownIds.add(waypoint.id());
+        for (WWaypointsImporter.ImportedWaypoint waypoint : result.waypoints()) {
+            if (knownIds.add(waypoint.id())) merged.add(waypoint);
+        }
         Profile profile = new Profile(key, displayName, source.file().toAbsolutePath().toString(),
-                dimension, Instant.now().toString(), result.waypoints());
+                dimension, Instant.now().toString(), merged);
         save(profile);
         return profile;
     }
