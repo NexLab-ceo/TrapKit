@@ -1,6 +1,6 @@
 package dev.yevqo.trapkit;
 
-import dev.yevqo.trapkit.data.WWaypointImporter;
+import dev.yevqo.trapkit.data.WWaypointsImporter;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
