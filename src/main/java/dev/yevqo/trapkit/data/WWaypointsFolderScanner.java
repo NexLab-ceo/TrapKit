@@ -38,7 +38,7 @@ public final class WWaypointsFolderScanner {
                     .forEach(path -> {
                         try {
                             String prefix = Files.readString(path).stripLeading();
-                            if (!prefix.startsWith("{") || !prefix.contains("\\"schema\\"")) {
+                            if (!prefix.startsWith("{") || !prefix.contains("schema")) {
                                 return;
                             }
                             String scope = scopeOf(root, path);
@@ -53,11 +53,11 @@ public final class WWaypointsFolderScanner {
 
     private static String scopeOf(Path root, Path file) {
         Path relativeParent = root.relativize(file).getParent();
-        return relativeParent == null ? "Default" : relativeParent.toString().replace('\\\\', '/');
+        return relativeParent == null ? "Default" : relativeParent.toString().replace(java.io.File.separatorChar, '/');
     }
 
     private static String profileKey(String scope) {
-        String normalized = scope.toLowerCase(Locale.ROOT).replace('\\\\', '/').trim();
+        String normalized = scope.toLowerCase(Locale.ROOT).replace(java.io.File.separatorChar, '/').trim();
         return normalized.isEmpty() || normalized.equals(".") ? "default" : normalized;
     }
 }
