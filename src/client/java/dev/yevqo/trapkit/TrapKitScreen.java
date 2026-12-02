@@ -36,9 +36,11 @@ public final class TrapKitScreen extends Screen {
             int x = left + column * (buttonWidth + gap);
             int y = top + row * 30;
             String name = MODULES[i][0];
-            addRenderableWidget(Button.builder(Component.literal(name), button ->
-                    this.minecraft.setScreen(new TrapKitModuleScreen(name, MODULES[index][1]))
-            ).bounds(x, y, buttonWidth, 22).build());
+            addRenderableWidget(Button.builder(Component.literal(name), button -> {
+                if (index == 0) this.minecraft.setScreen(new WaypointProfilesScreen());
+                else if (index == 1) this.minecraft.setScreen(new TrapManagerScreen());
+                else this.minecraft.setScreen(new TrapKitModuleScreen(name, MODULES[index][1]));
+            }).bounds(x, y, buttonWidth, 22).build());
         }
 
         addRenderableWidget(Button.builder(Component.literal("Import wWaypoints"), button ->
