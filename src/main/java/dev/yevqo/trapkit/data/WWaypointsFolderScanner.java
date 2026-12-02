@@ -1,7 +1,6 @@
 package dev.yevqo.trapkit.data;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -10,14 +9,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Recursively discovers wWaypoints exports belonging to separate worlds/servers.
- * JSON payloads are parsed by WWaypointsImporter even when stored with a .txt suffix.
- * Unknown plain-text formats are reported, never guessed or silently discarded.
+ * Discovers JSON waypoint files in a wWaypoints directory.
+ * The relative parent directory is retained as the world/server profile scope.
  */
 public final class WWaypointsFolderScanner {
     private WWaypointsFolderScanner() {}
 
-    public record SourceFile(Path file, String scope, String extension) {}
+    public record SourceFile(Path file, String scope, String profileKey, String extension) {}
     public record ScanResult(List<SourceFile> discovered, List<String> warnings) {
         public ScanResult {
             discovered = List.copyOf(discovered);
@@ -35,20 +33,16 @@ public final class WWaypointsFolderScanner {
 
         try (var paths = Files.walk(root)) {
             paths.filter(Files::isRegularFile)
-                    .filter(path -> {
-                        String name = path.getFileName().toString().toLowerCase(Locale.ROOT);
-                        return name.endsWith(".json") || name.endsWith(".txt");
-                    })
+                    .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".json"))
                     .sorted(Comparator.comparing(Path::toString))
                     .forEach(path -> {
                         try {
-                            String text = Files.readString(path, StandardCharsets.UTF_8).stripLeading();
-                            String extension = extension(path);
-                            if (text.startsWith("{") && text.contains("\"wwaypoints.dimension\"")) {
-                                found.add(new SourceFile(path, scopeOf(root, path), extension));
-                            } else if (extension.equals("txt")) {
-                                warnings.add("Unrecognized TXT format (kept for review): " + root.relativize(path));
+                            String prefix = Files.readString(path).stripLeading();
+                            if (!prefix.startsWith("{") || !prefix.contains("\\"schema\\"")) {
+                                return;
                             }
+                            String scope = scopeOf(root, path);
+                            found.add(new SourceFile(path, scope, profileKey(scope), "json"));
                         } catch (IOException exception) {
                             warnings.add("Could not read " + root.relativize(path) + ": " + exception.getMessage());
                         }
@@ -59,12 +53,11 @@ public final class WWaypointsFolderScanner {
 
     private static String scopeOf(Path root, Path file) {
         Path relativeParent = root.relativize(file).getParent();
-        return relativeParent == null ? "Default" : relativeParent.toString().replace('\\', '/');
+        return relativeParent == null ? "Default" : relativeParent.toString().replace('\\\\', '/');
     }
 
-    private static String extension(Path path) {
-        String name = path.getFileName().toString();
-        int dot = name.lastIndexOf('.');
-        return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
+    private static String profileKey(String scope) {
+        String normalized = scope.toLowerCase(Locale.ROOT).replace('\\\\', '/').trim();
+        return normalized.isEmpty() || normalized.equals(".") ? "default" : normalized;
     }
 }
