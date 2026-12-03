@@ -6,6 +6,8 @@ import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import dev.yevqo.trapkit.data.TrapKitConfig;
+import dev.yevqo.trapkit.data.ExplorerRuntime;
+import dev.yevqo.trapkit.data.RouteRuntime;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -54,6 +56,8 @@ public final class TrapKitClient implements ClientModInitializer {
     public void onInitializeClient() {
         TrapKitConfig.load();
         WaypointRuntime.reload();
+        RouteRuntime.reload();
+        ExplorerRuntime.reload();
         WaypointWorldMarkers.reloadManualMarkers();
         WaypointHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
