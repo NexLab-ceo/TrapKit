@@ -38,6 +38,7 @@ public final class PersonalToolsScreen extends Screen {
 
     @Override
     protected void init() {
+        if (mode == Mode.ROUTES) RouteRuntime.reload();
         int center = this.width / 2;
         if (mode == Mode.NOTES) {
             titleInput = new EditBox(this.font, center - 170, 62, 340, 20, Component.literal("Title"));
