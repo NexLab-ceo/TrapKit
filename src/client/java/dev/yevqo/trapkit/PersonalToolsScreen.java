@@ -26,6 +26,7 @@ public final class PersonalToolsScreen extends Screen {
     private EditBox bodyInput;
     private EditBox reminderInput;
     private String message = "";
+    private List<String> summaryCache = List.of();
 
     public PersonalToolsScreen(Mode mode) {
         super(Component.literal(switch (mode) {
@@ -96,6 +97,7 @@ public final class PersonalToolsScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new TrapKitScreen()))
                 .bounds(center - 70, this.height - 34, 140, 20).build());
+        refreshSummary();
     }
 
     private void saveNote() {
@@ -106,6 +108,7 @@ public final class PersonalToolsScreen extends Screen {
             PersonalToolsStore.addNote(title, bodyInput.getValue(), remindAt);
             message = "Saved locally";
             bodyInput.setValue("");
+            refreshSummary();
         } catch (NumberFormatException exception) {
             message = "Reminder minutes must be a number";
         } catch (IOException exception) {
@@ -119,6 +122,7 @@ public final class PersonalToolsScreen extends Screen {
                     titleInput.getValue().isBlank() ? "Route" : titleInput.getValue().trim());
             RouteRuntime.select(route.id());
             message = "Route created";
+            refreshSummary();
         } catch (IOException exception) {
             message = exception.getMessage();
         }
@@ -144,6 +148,7 @@ public final class PersonalToolsScreen extends Screen {
                     pos.getX(), pos.getY(), pos.getZ(), "Point " + (route.points().size() + 1)));
             RouteRuntime.select(route.id());
             message = "Position added to " + route.name();
+            refreshSummary();
         } catch (IOException exception) {
             message = exception.getMessage();
         }
@@ -161,6 +166,7 @@ public final class PersonalToolsScreen extends Screen {
                     pos.getX(), pos.getY(), pos.getZ(), "Visited location", Instant.now().toString()));
             ExplorerRuntime.reload();
             message = "Location recorded";
+            refreshSummary();
         } catch (IOException exception) {
             message = exception.getMessage();
         }
@@ -184,22 +190,27 @@ public final class PersonalToolsScreen extends Screen {
             PersonalToolsStore.addEquipmentSet(new PersonalToolsStore.EquipmentSet(
                     UUID.randomUUID().toString(), "Inventory snapshot", items, Instant.now().toString()));
             message = "Captured " + items.size() + " occupied slots";
+            refreshSummary();
         } catch (IOException exception) {
             message = exception.getMessage();
         }
     }
 
-    private List<String> summaryLines() {
+    private void refreshSummary() {
         try {
-            return switch (mode) {
-                case NOTES -> PersonalToolsStore.notes().stream().skip(Math.max(0, PersonalToolsStore.notes().size() - 6))
-                        .map(n -> n.title() + (n.remindAt() > 0 ? " • reminder " + Instant.ofEpochMilli(n.remindAt()) : ""))
-                        .toList();
+            summaryCache = switch (mode) {
+                case NOTES -> {
+                    var notes = PersonalToolsStore.notes();
+                    yield notes.stream().skip(Math.max(0, notes.size() - 6))
+                            .map(n -> n.title() + (n.remindAt() > 0
+                                    ? " • reminder " + Instant.ofEpochMilli(n.remindAt()) : ""))
+                            .toList();
+                }
                 case ROUTES -> PersonalToolsStore.routes().stream()
                         .map(r -> r.name() + " • " + r.points().size() + " points").toList();
                 case EXPLORER -> PersonalToolsStore.visits().stream().limit(8)
-                        .map(v -> v.label() + " • " + v.x() + " " + v.y() + " " + v.z() + " • " + v.dimension())
-                        .toList();
+                        .map(v -> v.label() + " • " + v.x() + " " + v.y() + " " + v.z()
+                                + " • " + v.dimension()).toList();
                 case INVENTORY -> {
                     List<String> lines = new ArrayList<>();
                     var sets = PersonalToolsStore.equipmentSets();
@@ -217,8 +228,12 @@ public final class PersonalToolsScreen extends Screen {
             };
         } catch (IOException exception) {
             message = exception.getMessage();
-            return List.of();
+            summaryCache = List.of();
         }
+    }
+
+    private List<String> summaryLines() {
+        return summaryCache;
     }
 
     @Override
