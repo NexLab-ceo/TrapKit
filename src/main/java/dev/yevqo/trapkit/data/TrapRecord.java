@@ -1,6 +1,5 @@
 package dev.yevqo.trapkit.data;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -13,11 +12,11 @@ public final class TrapRecord {
     private TrapType type;
     private TrapStatus status = TrapStatus.NEEDS_CHECK;
     private String description = "";
-    private Instant lastChecked;
-    private final List<Instant> checkHistory = new ArrayList<>();
-    private final List<TrapPoint> points = new ArrayList<>();
-    private final List<String> checklist = new ArrayList<>();
-    private final List<Integer> completedChecklist = new ArrayList<>();
+    private String lastChecked;
+    private List<String> checkHistory = new ArrayList<>();
+    private List<TrapPoint> points = new ArrayList<>();
+    private List<String> checklist = new ArrayList<>();
+    private List<Integer> completedChecklist = new ArrayList<>();
 
     public TrapRecord(String name, TrapType type) {
         this.name = Objects.requireNonNullElse(name, "Untitled trap");
@@ -32,17 +31,30 @@ public final class TrapRecord {
     public void setStatus(TrapStatus v) { status = Objects.requireNonNull(v); }
     public String description() { return description; }
     public void setDescription(String v) { description = Objects.requireNonNullElse(v, ""); }
-    public Instant lastChecked() { return lastChecked; }
-    public List<Instant> checkHistory() { return checkHistory; }
-    public void markChecked() {
-        lastChecked = Instant.now();
-        checkHistory.add(lastChecked);
+    public String lastChecked() { return lastChecked; }
+    public List<String> checkHistory() {
+        if (checkHistory == null) checkHistory = new ArrayList<>();
+        return checkHistory;
     }
-    public List<TrapPoint> points() { return points; }
-    public List<String> checklist() { return checklist; }
-    public boolean isChecklistCompleted(int index) { return completedChecklist.contains(index); }
+    public void markChecked() {
+        lastChecked = java.time.Instant.now().toString();
+        checkHistory().add(lastChecked);
+    }
+    public List<TrapPoint> points() {
+        if (points == null) points = new ArrayList<>();
+        return points;
+    }
+    public List<String> checklist() {
+        if (checklist == null) checklist = new ArrayList<>();
+        return checklist;
+    }
+    public boolean isChecklistCompleted(int index) {
+        if (completedChecklist == null) completedChecklist = new ArrayList<>();
+        return completedChecklist.contains(index);
+    }
     public void toggleChecklist(int index) {
-        if (index < 0 || index >= checklist.size()) return;
+        if (index < 0 || index >= checklist().size()) return;
+        if (completedChecklist == null) completedChecklist = new ArrayList<>();
         if (!completedChecklist.remove(Integer.valueOf(index))) completedChecklist.add(index);
     }
 }
