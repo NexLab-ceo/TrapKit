@@ -42,20 +42,24 @@ public final class WaypointEditorScreen extends Screen {
         var profile = WaypointRuntime.profiles().stream()
                 .filter(p -> p.key().equals(profileKey)).findFirst().orElse(null);
         if (profile != null) {
-            int rowY = 112;
+            int rowY = 126;
             for (var point : profile.waypoints()) {
                 if (rowY > this.height - 60) break;
-                if (point.locked()) { rowY += 20; continue; }
-                var pointId = point.id();
-                addRenderableWidget(Button.builder(Component.literal("Delete: " + point.name()), button -> {
-                    try {
-                        WaypointProfileStore.deleteWaypoint(profileKey, pointId);
-                        WaypointRuntime.reload();
-                        this.minecraft.setScreen(new WaypointEditorScreen(profileKey));
-                    } catch (IOException exception) {
-                        message = exception.getMessage();
-                    }
-                }).bounds(center - 180, rowY, 360, 18).build());
+                if (point.locked()) {
+                    addRenderableWidget(Button.builder(Component.literal("Locked: " + point.name()), button -> {})
+                            .bounds(center - 180, rowY, 360, 18).build());
+                } else {
+                    var pointId = point.id();
+                    addRenderableWidget(Button.builder(Component.literal("Delete: " + point.name()), button -> {
+                        try {
+                            WaypointProfileStore.deleteWaypoint(profileKey, pointId);
+                            WaypointRuntime.reload();
+                            this.minecraft.setScreen(new WaypointEditorScreen(profileKey));
+                        } catch (IOException exception) {
+                            message = exception.getMessage();
+                        }
+                    }).bounds(center - 180, rowY, 360, 18).build());
+                }
                 rowY += 20;
             }
         }
@@ -98,17 +102,9 @@ public final class WaypointEditorScreen extends Screen {
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 27, 0xFFF2F4F8);
         Profile profile = WaypointRuntime.profiles().stream()
                 .filter(p -> p.key().equals(profileKey)).findFirst().orElse(null);
-        int y = 120;
         if (profile != null) {
             graphics.drawString(this.font, profile.name() + " • " + profile.waypoints().size() + " points",
                     this.width / 2 - 180, 108, 0xFF9FC7FF);
-            for (var point : profile.waypoints()) {
-                if (y > this.height - 60) break;
-                graphics.drawString(this.font, point.name() + " • " + Math.round(point.x()) + " "
-                        + Math.round(point.y()) + " " + Math.round(point.z()), this.width / 2 - 180, y,
-                        point.argb(), false);
-                y += 14;
-            }
         }
         if (!message.isBlank()) graphics.drawCenteredString(this.font, message,
                 this.width / 2, this.height - 52, 0xFF9FC7FF);
