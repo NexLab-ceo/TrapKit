@@ -63,6 +63,10 @@ public final class PersonalToolsScreen extends Screen {
                     .bounds(center + 66, 62, 104, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Add current position"), button -> addRoutePoint())
                     .bounds(center - 170, 88, 170, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Next point reached"), button -> {
+                RouteRuntime.advance();
+                message = "Route progress updated";
+            }).bounds(center + 5, 88, 165, 22).build());
             try {
                 int routeY = 118;
                 for (PersonalToolsStore.Route route : PersonalToolsStore.routes()) {
