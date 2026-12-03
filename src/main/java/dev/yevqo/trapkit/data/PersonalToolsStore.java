@@ -61,6 +61,11 @@ public final class PersonalToolsStore {
         values.add(new Note(UUID.randomUUID().toString(), title, body, Instant.now().toString(), remindAt));
         write("notes.json", values);
     }
+    public static synchronized void deleteNote(String id) throws IOException {
+        List<Note> values = read("notes.json", Note[].class);
+        values.removeIf(note -> note.id().equals(id));
+        write("notes.json", values);
+    }
 
     public static synchronized List<Route> routes() throws IOException { return List.copyOf(read("routes.json", Route[].class)); }
     public static synchronized Route createRoute(String name) throws IOException {
@@ -69,6 +74,11 @@ public final class PersonalToolsStore {
         values.add(route);
         write("routes.json", values);
         return route;
+    }
+    public static synchronized void deleteRoute(String routeId) throws IOException {
+        List<Route> values = read("routes.json", Route[].class);
+        values.removeIf(route -> route.id().equals(routeId));
+        write("routes.json", values);
     }
     public static synchronized Route addRoutePoint(String routeId, RoutePoint point) throws IOException {
         List<Route> values = read("routes.json", Route[].class);
