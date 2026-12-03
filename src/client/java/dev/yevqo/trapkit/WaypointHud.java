@@ -1,5 +1,6 @@
 package dev.yevqo.trapkit;
 
+import dev.yevqo.trapkit.data.RouteRuntime;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
@@ -7,7 +8,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Comparator;
 
-/** Compact nearest-waypoint HUD for the currently selected profile. */
+/** Nearest waypoint list and active route navigation HUD. */
 public final class WaypointHud {
     private WaypointHud() {}
 
@@ -24,19 +25,27 @@ public final class WaypointHud {
                                     client.player.distanceToSqr(point.x(), point.y(), point.z())))
                             .limit(5)
                             .toList();
-                    if (nearest.isEmpty()) return;
-
                     int x = 8;
                     int y = 8;
-                    graphics.drawString(client.font, "TrapKit • Waypoints", x, y, 0xFFE7ECF3, true);
-                    y += 13;
-                    for (var point : nearest) {
-                        double distance = Math.sqrt(client.player.distanceToSqr(
-                                point.x(), point.y(), point.z()));
-                        String name = point.name().isBlank() ? "Waypoint" : point.name();
-                        String line = name + "  " + Math.round(distance) + "m";
-                        graphics.drawString(client.font, line, x, y, point.argb(), true);
-                        y += 11;
+                    if (!nearest.isEmpty()) {
+                        graphics.drawString(client.font, "TrapKit • Waypoints", x, y, 0xFFE7ECF3, true);
+                        y += 13;
+                        for (var point : nearest) {
+                            double distance = Math.sqrt(client.player.distanceToSqr(
+                                    point.x(), point.y(), point.z()));
+                            String name = point.name().isBlank() ? "Waypoint" : point.name();
+                            graphics.drawString(client.font, name + "  " + Math.round(distance) + "m",
+                                    x, y, point.argb(), true);
+                            y += 11;
+                        }
+                    }
+                    var next = RouteRuntime.nextPoint();
+                    if (next.isPresent() && next.get().dimension().equals(dimension)) {
+                        var point = next.get();
+                        double distance = Math.sqrt(client.player.distanceToSqr(point.x(), point.y(), point.z()));
+                        y += 5;
+                        graphics.drawString(client.font, "Route → " + point.label() + "  "
+                                + Math.round(distance) + "m", x, y, 0xFFFFB347, true);
                     }
                 }
         );
