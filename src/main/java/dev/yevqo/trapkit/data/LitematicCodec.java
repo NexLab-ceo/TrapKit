@@ -82,11 +82,12 @@ public final class LitematicCodec {
             if (located.size() >= MAX_BLOCKS) break;
         }
         if (located.isEmpty()) throw new IOException("No supported blocks found in Litematica file");
+        final int originX = minX, originY = minY, originZ = minZ;
         List<BlueprintModel.BlueprintBlock> blocks = located.stream()
-                .map(b -> new BlueprintModel.BlueprintBlock(b.x() - minX, b.y() - minY,
-                        b.z() - minZ, b.state())).toList();
-        return new BlueprintModel(path.getFileName().toString(), maxX - minX + 1,
-                maxY - minY + 1, maxZ - minZ + 1, blocks);
+                .map(b -> new BlueprintModel.BlueprintBlock(b.x() - originX, b.y() - originY,
+                        b.z() - originZ, b.state())).toList();
+        return new BlueprintModel(path.getFileName().toString(), maxX - originX + 1,
+                maxY - originY + 1, maxZ - originZ + 1, blocks);
     }
 
     public static void write(Path path, BlueprintModel model) throws IOException {
