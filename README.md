@@ -65,10 +65,11 @@ TrapKit is a client-side Fabric mod for Minecraft **1.21.11**. It is designed to
 - Stores local notes and optional minute-based reminders.
 - Due reminders are announced in chat once per client session.
 
-### Settings
+### Settings and statistics
 
 - Toggles automatic block highlighting, waypoint HUD, route markers and through-wall automatic highlights.
 - Configures automatic highlight scan radius.
+- A local statistics screen summarizes waypoint profiles, markers, traps by status, routes, exploration visits, notes and inventory snapshots.
 - Pistons are never automatically highlighted.
 
 ## Data and privacy
