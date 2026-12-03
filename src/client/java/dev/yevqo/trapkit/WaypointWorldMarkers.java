@@ -75,13 +75,12 @@ public final class WaypointWorldMarkers {
                             GizmoStyle.strokeAndFill(0xFF63A8FF, 0.5f, 0x8063A8FF));
                 }
             }
-            int index = 0;
-            for (var point : route.points()) {
+            for (int index = 0; index < route.points().size(); index++) {
+                var point = route.points().get(index);
                 if (!point.dimension().equals(dimension)) continue;
                 BlockPos routePos = new BlockPos(point.x(), point.y(), point.z());
                 int color = index == RouteRuntime.nextIndex() ? 0xFFFFB347 : 0xFF63A8FF;
                 Gizmos.cuboid(new AABB(routePos), GizmoStyle.strokeAndFill(color, 2.0f, 0x285A9BFF));
-                index++;
             }
         });
 
