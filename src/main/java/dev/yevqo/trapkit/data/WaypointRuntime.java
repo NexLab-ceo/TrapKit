@@ -43,6 +43,7 @@ public final class WaypointRuntime {
     public static boolean selectForIdentity(String identity) {
         if (identity == null || identity.isBlank()) return false;
         String normalized = normalizeIdentity(identity);
+        activeProfileKey = "";
         return profiles.stream()
                 .filter(profile -> {
                     String key = normalizeIdentity(profile.key());
