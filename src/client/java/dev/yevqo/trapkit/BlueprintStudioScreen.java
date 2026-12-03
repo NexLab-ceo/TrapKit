@@ -1,6 +1,7 @@
 package dev.yevqo.trapkit;
 
 import dev.yevqo.trapkit.data.BlueprintModel;
+import dev.yevqo.trapkit.data.BlueprintLibraryStore;
 import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.BlueprintStore;
 import dev.yevqo.trapkit.data.LitematicCodec;
@@ -53,6 +54,11 @@ public final class BlueprintStudioScreen extends Screen {
             BlueprintRuntime.mirrorModel();
             message = "Model mirrored";
         }).bounds(center + 5, 130, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Save to library"), button -> saveToLibrary())
+                .bounds(center - 190, 156, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Open library"), button ->
+                this.minecraft.setScreen(new BlueprintLibraryScreen()))
+                .bounds(center + 5, 156, 185, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Ghost preview: " + (BlueprintRuntime.ghostPreview() ? "ON" : "OFF")),
                 button -> {
                     BlueprintRuntime.toggleGhostPreview();
@@ -114,6 +120,17 @@ public final class BlueprintStudioScreen extends Screen {
         }
         BlueprintRuntime.set(new BlueprintModel("Captured selection", sizeX, sizeY, sizeZ, blocks));
         message = "Captured " + blocks.size() + " blocks";
+    }
+
+    private void saveToLibrary() {
+        BlueprintRuntime.active().ifPresentOrElse(model -> {
+            try {
+                var entry = BlueprintLibraryStore.save(model);
+                message = "Saved to library: " + entry.fileName();
+            } catch (IOException exception) {
+                message = "Library save failed: " + exception.getMessage();
+            }
+        }, () -> message = "Load or create a blueprint first");
     }
 
     private void importFile() {
@@ -185,11 +202,11 @@ public final class BlueprintStudioScreen extends Screen {
             BlueprintModel model = active.get();
             graphics.drawString(this.font, model.name() + " • " + model.sizeX() + "×" + model.sizeY()
                     + "×" + model.sizeZ() + " • " + model.blocks().size() + " blocks",
-                    this.width / 2 - 190, 157, 0xFF9FC7FF);
+                    this.width / 2 - 190, 182, 0xFF9FC7FF);
             int scale = Math.max(5, Math.min(12, 180 / Math.max(1,
                     Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))));
             int centerX = this.width / 2;
-            int centerY = 270;
+            int centerY = 290;
             var blocks = model.blocks().stream()
                     .filter(b -> BlueprintRuntime.layer() < 0 || b.y() == BlueprintRuntime.layer())
                     .sorted(Comparator.comparingInt(b -> b.x() + b.z() + b.y()))
