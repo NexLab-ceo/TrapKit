@@ -61,6 +61,7 @@ public final class TrapKitScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
         graphics.drawCenteredString(this.font,
                 Component.literal("Client-side toolkit  •  Minecraft 1.21.11"),
