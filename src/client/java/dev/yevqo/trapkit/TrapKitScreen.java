@@ -53,6 +53,9 @@ public final class TrapKitScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Import wWaypoints"), button ->
                 this.minecraft.setScreen(new WWaypointsImportScreen()))
                 .bounds(this.width / 2 - 90, this.height - 62, 180, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Stats"), button ->
+                this.minecraft.setScreen(new StatisticsScreen()))
+                .bounds(this.width / 2 + 95, this.height - 62, 95, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
                 .bounds(this.width / 2 - 70, this.height - 34, 140, 20).build());
