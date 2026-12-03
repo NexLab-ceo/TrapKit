@@ -232,8 +232,7 @@ public final class PersonalToolsScreen extends Screen {
                                     ? " • reminder " + Instant.ofEpochMilli(n.remindAt()) : ""))
                             .toList();
                 }
-                case ROUTES -> PersonalToolsStore.routes().stream()
-                        .map(r -> r.name() + " • " + r.points().size() + " points").toList();
+                case ROUTES -> List.of();
                 case EXPLORER -> PersonalToolsStore.visits().stream().limit(8)
                         .map(v -> v.label() + " • " + v.x() + " " + v.y() + " " + v.z()
                                 + " • " + v.dimension()).toList();
