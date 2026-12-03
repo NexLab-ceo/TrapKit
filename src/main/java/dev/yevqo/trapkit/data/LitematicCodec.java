@@ -121,7 +121,6 @@ public final class LitematicCodec {
             writeCompoundEnd(out);
             out.writeByte(9); out.writeUTF("BlockStatePalette"); out.writeByte(10); out.writeInt(palette.size());
             for (String state : palette) {
-                writeCompoundStart(out, "");
                 int propertyStart = state.indexOf('[');
                 String blockName = propertyStart < 0 ? state : state.substring(0, propertyStart);
                 writeString(out, "Name", blockName);
