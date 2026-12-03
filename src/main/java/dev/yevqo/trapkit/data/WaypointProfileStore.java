@@ -79,6 +79,33 @@ public final class WaypointProfileStore {
         return List.copyOf(profiles);
     }
 
+
+    public static void addWaypoint(String profileKey, WWaypointsImporter.ImportedWaypoint waypoint)
+            throws IOException {
+        for (Profile profile : loadAll()) {
+            if (!profile.key().equals(profileKey)) continue;
+            List<WWaypointsImporter.ImportedWaypoint> values = new ArrayList<>(profile.waypoints());
+            values.removeIf(existing -> existing.id().equals(waypoint.id()));
+            values.add(waypoint);
+            save(new Profile(profile.key(), profile.name(), profile.source(), profile.dimension(),
+                    Instant.now().toString(), values));
+            return;
+        }
+        throw new IOException("Waypoint profile not found");
+    }
+
+    public static void deleteWaypoint(String profileKey, java.util.UUID waypointId) throws IOException {
+        for (Profile profile : loadAll()) {
+            if (!profile.key().equals(profileKey)) continue;
+            List<WWaypointsImporter.ImportedWaypoint> values = new ArrayList<>(profile.waypoints());
+            values.removeIf(existing -> existing.id().equals(waypointId));
+            save(new Profile(profile.key(), profile.name(), profile.source(), profile.dimension(),
+                    Instant.now().toString(), values));
+            return;
+        }
+        throw new IOException("Waypoint profile not found");
+    }
+
     private static String safeKey(String key) {
         String normalized = key == null ? "default" : key.replace('\\', '/').trim();
         if (normalized.isEmpty() || normalized.equals(".")) return "default";
