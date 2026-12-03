@@ -39,6 +39,12 @@ public final class BlueprintStudioScreen extends Screen {
                 .bounds(center + 15, 78, 125, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Rotate preview"), button -> rotation = (rotation + 1) % 4)
                 .bounds(center + 145, 78, 45, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Capture region (J / L)"), button -> captureSelection())
+                .bounds(center - 190, 104, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("New empty blueprint"), button -> {
+            BlueprintRuntime.set(new BlueprintModel("Untitled blueprint", 1, 1, 1, java.util.List.of()));
+            message = "Created empty blueprint";
+        }).bounds(center + 5, 104, 185, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Ghost preview: " + (BlueprintRuntime.ghostPreview() ? "ON" : "OFF")),
                 button -> {
                     BlueprintRuntime.toggleGhostPreview();
@@ -54,6 +60,47 @@ public final class BlueprintStudioScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new TrapKitScreen()))
                 .bounds(center + 65, this.height - 62, 125, 20).build());
+    }
+
+    private void captureSelection() {
+        if (this.minecraft.level == null) {
+            message = "Join a world first";
+            return;
+        }
+        if (!BlueprintRuntime.hasSelection()) {
+            message = "Set corners with J and L while aiming at blocks";
+            return;
+        }
+        if (!BlueprintRuntime.selectionDimension().equals(this.minecraft.level.dimension().identifier().toString())) {
+            message = "Selection belongs to another dimension";
+            return;
+        }
+        int[] a = BlueprintRuntime.selectionStart();
+        int[] b = BlueprintRuntime.selectionEnd();
+        int minX = Math.min(a[0], b[0]), minY = Math.min(a[1], b[1]), minZ = Math.min(a[2], b[2]);
+        int sizeX = Math.abs(a[0] - b[0]) + 1;
+        int sizeY = Math.abs(a[1] - b[1]) + 1;
+        int sizeZ = Math.abs(a[2] - b[2]) + 1;
+        long volume = (long) sizeX * sizeY * sizeZ;
+        if (volume > 250_000L) {
+            message = "Selection is too large (maximum 250,000 blocks)";
+            return;
+        }
+        java.util.List<BlueprintModel.BlueprintBlock> blocks = new java.util.ArrayList<>();
+        for (int y = 0; y < sizeY; y++) {
+            for (int z = 0; z < sizeZ; z++) {
+                for (int x = 0; x < sizeX; x++) {
+                    var state = this.minecraft.level.getBlockState(new net.minecraft.core.BlockPos(
+                            minX + x, minY + y, minZ + z));
+                    if (state.isAir()) continue;
+                    String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(state.getBlock()).toString();
+                    blocks.add(new BlueprintModel.BlueprintBlock(x, y, z, id));
+                }
+            }
+        }
+        BlueprintRuntime.set(new BlueprintModel("Captured selection", sizeX, sizeY, sizeZ, blocks));
+        message = "Captured " + blocks.size() + " blocks";
     }
 
     private void importFile() {
@@ -125,7 +172,7 @@ public final class BlueprintStudioScreen extends Screen {
             BlueprintModel model = active.get();
             graphics.drawString(this.font, model.name() + " • " + model.sizeX() + "×" + model.sizeY()
                     + "×" + model.sizeZ() + " • " + model.blocks().size() + " blocks",
-                    this.width / 2 - 190, 108, 0xFF9FC7FF);
+                    this.width / 2 - 190, 132, 0xFF9FC7FF);
             int scale = Math.max(5, Math.min(12, 180 / Math.max(1,
                     Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))));
             int centerX = this.width / 2;
@@ -153,7 +200,7 @@ public final class BlueprintStudioScreen extends Screen {
                     this.width / 2 - 190, this.height - 88, 0xFF9AA4B2);
         } else {
             graphics.drawCenteredString(this.font, "No blueprint loaded", this.width / 2, 190, 0xFF9AA4B2);
-            graphics.drawCenteredString(this.font, "Import a .tktrap or .litematic file using the path above",
+            graphics.drawCenteredString(this.font, "Import a .tktrap / .litematic file or capture a region with J and L",
                     this.width / 2, 207, 0xFF9AA4B2);
         }
         if (!message.isBlank()) graphics.drawCenteredString(this.font, message,
