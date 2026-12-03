@@ -32,4 +32,20 @@ public final class BlueprintRuntime {
     public static int[] selectionEnd() { return selectionEnd == null ? null : selectionEnd.clone(); }
     public static String selectionDimension() { return selectionDimension; }
     public static void clearSelection() { selectionStart = null; selectionEnd = null; selectionDimension = ""; }
+
+    public static void rotateModel() {
+        if (active == null) return;
+        java.util.List<BlueprintModel.BlueprintBlock> blocks = active.blocks().stream()
+                .map(b -> new BlueprintModel.BlueprintBlock(active.sizeZ() - 1 - b.z(),
+                        b.y(), b.x(), b.state())).toList();
+        active = new BlueprintModel(active.name(), active.sizeZ(), active.sizeY(), active.sizeX(), blocks);
+    }
+
+    public static void mirrorModel() {
+        if (active == null) return;
+        java.util.List<BlueprintModel.BlueprintBlock> blocks = active.blocks().stream()
+                .map(b -> new BlueprintModel.BlueprintBlock(active.sizeX() - 1 - b.x(),
+                        b.y(), b.z(), b.state())).toList();
+        active = new BlueprintModel(active.name(), active.sizeX(), active.sizeY(), active.sizeZ(), blocks);
+    }
 }
