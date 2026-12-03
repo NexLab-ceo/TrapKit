@@ -209,7 +209,7 @@ public final class BlueprintStudioScreen extends Screen {
                     + "×" + model.sizeZ() + " • " + model.blocks().size() + " blocks",
                     this.width / 2 - 190, 182, 0xFF9FC7FF);
             int scale = Math.max(3, Math.round(Math.max(5, Math.min(12, 180 / Math.max(1,
-                    Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))) * zoom));
+                    Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ()))))) * zoom));
             int centerX = this.width / 2;
             int centerY = 290;
             var blocks = model.blocks().stream()
