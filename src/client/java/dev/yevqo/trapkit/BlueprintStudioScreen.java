@@ -19,8 +19,8 @@ import java.util.Comparator;
 public final class BlueprintStudioScreen extends Screen {
     private EditBox pathInput;
     private String message = "";
-    private int rotation;
-    private float zoom = 1.0f;
+    private static int rotation;
+    private static float zoom = 1.0f;
 
     public BlueprintStudioScreen() {
         super(Component.literal("Blueprint Studio"));
