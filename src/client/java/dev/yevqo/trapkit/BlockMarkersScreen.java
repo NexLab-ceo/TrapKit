@@ -34,6 +34,18 @@ public final class BlockMarkersScreen extends Screen {
             if (y > this.height - 70) break;
             String label = marker.name() + "  [" + marker.x() + ", " + marker.y() + ", " + marker.z() + "]";
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
+                var styles = BlockMarker.HighlightStyle.values();
+                var next = styles[(marker.style().ordinal() + 1) % styles.length];
+                try {
+                    BlockMarkerStore.add(new BlockMarker(marker.id(), marker.name(), marker.dimension(),
+                            marker.x(), marker.y(), marker.z(), marker.argb(), next));
+                    WaypointWorldMarkers.reloadManualMarkers();
+                    this.minecraft.setScreen(new BlockMarkersScreen());
+                } catch (IOException exception) {
+                    error = exception.getMessage();
+                }
+            }).bounds(center - 185, y, 250, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Delete"), button -> {
                 try {
                     BlockMarkerStore.delete(marker.id());
                     WaypointWorldMarkers.reloadManualMarkers();
@@ -41,7 +53,7 @@ public final class BlockMarkersScreen extends Screen {
                 } catch (IOException exception) {
                     error = exception.getMessage();
                 }
-            }).bounds(center - 185, y, 370, 22).build());
+            }).bounds(center + 70, y, 115, 22).build());
             y += 26;
         }
 
@@ -54,7 +66,7 @@ public final class BlockMarkersScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
-        graphics.drawCenteredString(this.font, "Press M while aiming at a block to add one", this.width / 2,
+        graphics.drawCenteredString(this.font, "Click a marker to cycle style • M adds a marker • Delete removes it", this.width / 2,
                 47, 0xFF9AA4B2);
         if (!error.isBlank()) graphics.drawCenteredString(this.font, error, this.width / 2,
                 this.height - 62, 0xFFFF7777);
