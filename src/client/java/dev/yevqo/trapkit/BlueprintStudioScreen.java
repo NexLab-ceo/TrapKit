@@ -93,7 +93,13 @@ public final class BlueprintStudioScreen extends Screen {
                     var state = this.minecraft.level.getBlockState(new net.minecraft.core.BlockPos(
                             minX + x, minY + y, minZ + z));
                     if (state.isAir()) continue;
-                    String id = state.toString();
+                    String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .getKey(state.getBlock()).toString();
+                    String stateText = state.toString();
+                    int propertiesStart = stateText.indexOf('[');
+                    if (propertiesStart >= 0 && stateText.endsWith("]")) {
+                        id += stateText.substring(propertiesStart);
+                    }
                     blocks.add(new BlueprintModel.BlueprintBlock(x, y, z, id));
                 }
             }
