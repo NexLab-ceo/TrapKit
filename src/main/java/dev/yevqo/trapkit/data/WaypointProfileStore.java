@@ -80,6 +80,13 @@ public final class WaypointProfileStore {
     }
 
 
+    public static Profile createEmptyProfile(String key, String name, String dimension) throws IOException {
+        Profile profile = new Profile(safeKey(key), name, "manual", dimension,
+                Instant.now().toString(), List.of());
+        save(profile);
+        return profile;
+    }
+
     public static void addWaypoint(String profileKey, WWaypointsImporter.ImportedWaypoint waypoint)
             throws IOException {
         for (Profile profile : loadAll()) {
