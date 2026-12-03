@@ -13,6 +13,8 @@ import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.gizmos.TextGizmo;
 
 import java.io.IOException;
 import java.util.List;
@@ -57,31 +59,35 @@ public final class WaypointWorldMarkers {
                         GizmoStyle.strokeAndFill(stroke, 2.0f, fill));
                 if (point.renderThroughWalls()) properties.setAlwaysOnTop();
             }
+            if (!point.name().isBlank()) {
+                GizmoProperties label = Gizmos.billboardText(point.name(),
+                        new Vec3(pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5),
+                        TextGizmo.Style.forColorAndCentered(stroke).withScale(0.75f));
+                if (point.renderThroughWalls()) label.setAlwaysOnTop();
+            }
         }
 
         if (TrapKitConfig.get().showRouteMarkers) RouteRuntime.active().ifPresent(route -> {
-            int pathSegments = 0;
-            for (int i = 0; i + 1 < route.points().size() && pathSegments < 400; i++) {
+            for (int i = 0; i + 1 < route.points().size(); i++) {
                 var from = route.points().get(i);
                 var to = route.points().get(i + 1);
                 if (!from.dimension().equals(dimension) || !to.dimension().equals(dimension)) continue;
-                int dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
-                int steps = Math.min(80, Math.max(1, Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)))));
-                for (int step = 0; step <= steps && pathSegments < 400; step++, pathSegments++) {
-                    double t = step / (double) steps;
-                    double px = from.x() + dx * t + 0.35;
-                    double py = from.y() + dy * t + 0.35;
-                    double pz = from.z() + dz * t + 0.35;
-                    Gizmos.cuboid(new AABB(px, py, pz, px + 0.3, py + 0.3, pz + 0.3),
-                            GizmoStyle.strokeAndFill(0xFF63A8FF, 0.5f, 0x8063A8FF));
-                }
+                double fromDistance = client.player.distanceToSqr(from.x(), from.y(), from.z());
+                double toDistance = client.player.distanceToSqr(to.x(), to.y(), to.z());
+                if (fromDistance > MAX_DISTANCE_SQUARED && toDistance > MAX_DISTANCE_SQUARED) continue;
+                Gizmos.line(new Vec3(from.x() + 0.5, from.y() + 0.5, from.z() + 0.5),
+                        new Vec3(to.x() + 0.5, to.y() + 0.5, to.z() + 0.5), 0xFF63A8FF, 2.0f);
             }
             for (int index = 0; index < route.points().size(); index++) {
                 var point = route.points().get(index);
                 if (!point.dimension().equals(dimension)) continue;
                 BlockPos routePos = new BlockPos(point.x(), point.y(), point.z());
+                if (client.player.distanceToSqr(point.x(), point.y(), point.z()) > MAX_DISTANCE_SQUARED) continue;
                 int color = index == RouteRuntime.nextIndex() ? 0xFFFFB347 : 0xFF63A8FF;
                 Gizmos.cuboid(new AABB(routePos), GizmoStyle.strokeAndFill(color, 2.0f, 0x285A9BFF));
+                if (!point.label().isBlank()) Gizmos.billboardText(point.label(),
+                        new Vec3(point.x() + 0.5, point.y() + 1.3, point.z() + 0.5),
+                        TextGizmo.Style.forColorAndCentered(color).withScale(0.7f));
             }
         });
 
@@ -93,6 +99,9 @@ public final class WaypointWorldMarkers {
                     > MAX_DISTANCE_SQUARED) continue;
             BlockPos explored = new BlockPos(visit.x(), visit.y(), visit.z());
             Gizmos.cuboid(new AABB(explored), GizmoStyle.stroke(0xFFB58CFF, 1.0f));
+            if (exploredCount < 10) Gizmos.billboardText("Visited",
+                    new Vec3(visit.x() + 0.5, visit.y() + 1.2, visit.z() + 0.5),
+                    TextGizmo.Style.forColorAndCentered(0xFFB58CFF).withScale(0.65f));
             exploredCount++;
         }
 
@@ -130,8 +139,12 @@ public final class WaypointWorldMarkers {
                 case BEAM -> Gizmos.cuboid(new AABB(marker.x(), marker.y(), marker.z(),
                                 marker.x() + 1.0, marker.y() + 6.0, marker.z() + 1.0),
                         GizmoStyle.strokeAndFill(marker.argb(), 2.0f, 0x1833AAFF));
-                case LABEL, OUTLINE -> Gizmos.cuboid(new AABB(markerPos),
-                        GizmoStyle.stroke(marker.argb(), 2.0f));
+                case LABEL -> {
+                    Gizmos.cuboid(new AABB(markerPos), GizmoStyle.stroke(marker.argb(), 2.0f));
+                    Gizmos.billboardText(marker.name(), new Vec3(marker.x() + 0.5, marker.y() + 1.3, marker.z() + 0.5),
+                            TextGizmo.Style.forColorAndCentered(marker.argb()).withScale(0.7f));
+                }
+                case OUTLINE -> Gizmos.cuboid(new AABB(markerPos), GizmoStyle.stroke(marker.argb(), 2.0f));
             }
         }
     }
