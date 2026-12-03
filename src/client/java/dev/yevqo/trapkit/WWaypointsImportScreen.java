@@ -92,6 +92,7 @@ public final class WWaypointsImportScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 24, 0xFFF2F4F8);
         graphics.drawString(this.font, "Folder containing Worlds/ and server folders", this.width / 2 - 190, 48, 0xFFB7C0CC);
         graphics.drawString(this.font, "Dimension ID for imported coordinates", this.width / 2 - 190, 91, 0xFFB7C0CC);
