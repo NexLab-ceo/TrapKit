@@ -59,6 +59,22 @@ public final class WaypointWorldMarkers {
         }
 
         if (TrapKitConfig.get().showRouteMarkers) RouteRuntime.active().ifPresent(route -> {
+            int pathSegments = 0;
+            for (int i = 0; i + 1 < route.points().size() && pathSegments < 400; i++) {
+                var from = route.points().get(i);
+                var to = route.points().get(i + 1);
+                if (!from.dimension().equals(dimension) || !to.dimension().equals(dimension)) continue;
+                int dx = to.x() - from.x(), dy = to.y() - from.y(), dz = to.z() - from.z();
+                int steps = Math.min(80, Math.max(1, Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz)))));
+                for (int step = 0; step <= steps && pathSegments < 400; step++, pathSegments++) {
+                    double t = step / (double) steps;
+                    double px = from.x() + dx * t + 0.35;
+                    double py = from.y() + dy * t + 0.35;
+                    double pz = from.z() + dz * t + 0.35;
+                    Gizmos.cuboid(new AABB(px, py, pz, px + 0.3, py + 0.3, pz + 0.3),
+                            GizmoStyle.strokeAndFill(0xFF63A8FF, 0.5f, 0x8063A8FF));
+                }
+            }
             int index = 0;
             for (var point : route.points()) {
                 if (!point.dimension().equals(dimension)) continue;
