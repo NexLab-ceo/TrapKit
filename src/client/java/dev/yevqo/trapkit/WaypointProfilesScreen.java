@@ -29,6 +29,8 @@ public final class WaypointProfilesScreen extends Screen {
             }).bounds(center - 170, y, 340, 22).build());
             y += 27;
         }
+        addRenderableWidget(Button.builder(Component.literal("Create current world/server profile"), button -> createCurrentProfile())
+                .bounds(center - 170, this.height - 124, 340, 22).build());
         addRenderableWidget(Button.builder(Component.literal("Reload profiles"), button ->
             this.minecraft.setScreen(new WaypointProfilesScreen()))
             .bounds(center - 170, this.height - 68, 165, 22).build());
@@ -45,6 +47,34 @@ public final class WaypointProfilesScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new TrapKitScreen()))
                 .bounds(center - 70, this.height - 38, 140, 22).build());
+    }
+
+    private void createCurrentProfile() {
+        if (this.minecraft.player == null || this.minecraft.level == null) return;
+        String identity;
+        String key;
+        String prefix;
+        if (this.minecraft.getCurrentServer() != null) {
+            identity = this.minecraft.getCurrentServer().ip;
+            prefix = "Servers/";
+        } else if (this.minecraft.getSingleplayerServer() != null) {
+            identity = this.minecraft.getSingleplayerServer().getWorldData().getLevelName();
+            prefix = "Worlds/";
+        } else {
+            identity = "Local";
+            prefix = "Worlds/";
+        }
+        String safeName = identity.trim().replaceAll("[<>:\\\"/\\\\|?*]", "_");
+        key = prefix + safeName;
+        try {
+            WaypointProfileStore.createEmptyProfile(key, identity,
+                    this.minecraft.level.dimension().identifier().toString());
+            WaypointRuntime.reload();
+            WaypointRuntime.select(key);
+            this.minecraft.setScreen(new WaypointEditorScreen(key));
+        } catch (java.io.IOException | IllegalArgumentException exception) {
+            this.minecraft.setScreen(new WaypointProfilesScreen());
+        }
     }
 
     @Override
