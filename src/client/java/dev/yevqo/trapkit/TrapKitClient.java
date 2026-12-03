@@ -67,6 +67,7 @@ public final class TrapKitClient implements ClientModInitializer {
                 WaypointRuntime.selectForIdentity(identity);
                 lastProfileIdentity = identity;
             }
+            ReminderRuntime.tick(client);
             WaypointWorldMarkers.submit();
             while (client.screen == null && SELECTION_POS1.consumeClick()) {
                 if (client.level != null && client.hitResult instanceof BlockHitResult hit) {
