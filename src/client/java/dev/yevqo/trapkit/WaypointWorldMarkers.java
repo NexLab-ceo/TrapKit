@@ -2,6 +2,7 @@ package dev.yevqo.trapkit;
 
 import dev.yevqo.trapkit.data.BlockMarker;
 import dev.yevqo.trapkit.data.BlueprintRuntime;
+import dev.yevqo.trapkit.data.RouteRuntime;
 import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.Minecraft;
@@ -46,6 +47,17 @@ public final class WaypointWorldMarkers {
                     new AABB(pos), GizmoStyle.strokeAndFill(stroke, 2.0f, fill));
             if (point.renderThroughWalls()) properties.setAlwaysOnTop();
         }
+
+        RouteRuntime.active().ifPresent(route -> {
+            int index = 0;
+            for (var point : route.points()) {
+                if (!point.dimension().equals(dimension)) continue;
+                BlockPos routePos = new BlockPos(point.x(), point.y(), point.z());
+                int color = index == RouteRuntime.nextIndex() ? 0xFFFFB347 : 0xFF63A8FF;
+                Gizmos.cuboid(new AABB(routePos), GizmoStyle.strokeAndFill(color, 2.0f, 0x285A9BFF));
+                index++;
+            }
+        });
 
         if (BlueprintRuntime.ghostPreview()) {
             BlueprintRuntime.active().ifPresent(model -> {
