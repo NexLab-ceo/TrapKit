@@ -94,6 +94,7 @@ public final class WaypointEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 27, 0xFFF2F4F8);
         Profile profile = WaypointRuntime.profiles().stream()
                 .filter(p -> p.key().equals(profileKey)).findFirst().orElse(null);
