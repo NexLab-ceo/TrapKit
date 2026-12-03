@@ -58,6 +58,8 @@ public final class PersonalToolsScreen extends Screen {
             addRenderableWidget(reminderInput);
             addRenderableWidget(Button.builder(Component.literal("Save note"), button -> saveNote())
                     .bounds(center - 170, 164, 110, 22).build());
+            addRenderableWidget(Button.builder(Component.literal("Delete latest"), button -> deleteLatestNote())
+                    .bounds(center - 55, 164, 115, 22).build());
         } else if (mode == Mode.ROUTES) {
             titleInput = new EditBox(this.font, center - 170, 62, 230, 20, Component.literal("Route name"));
             titleInput.setMaxLength(80);
@@ -81,7 +83,16 @@ public final class PersonalToolsScreen extends Screen {
                             button -> {
                                 RouteRuntime.select(route.id());
                                 this.minecraft.setScreen(new PersonalToolsScreen(Mode.ROUTES));
-                            }).bounds(center - 170, routeY, 340, 20).build());
+                            }).bounds(center - 170, routeY, 250, 20).build());
+                    addRenderableWidget(Button.builder(Component.literal("Delete"), button -> {
+                        try {
+                            PersonalToolsStore.deleteRoute(route.id());
+                            RouteRuntime.select("");
+                            this.minecraft.setScreen(new PersonalToolsScreen(Mode.ROUTES));
+                        } catch (IOException exception) {
+                            message = exception.getMessage();
+                        }
+                    }).bounds(center + 85, routeY, 85, 20).build());
                     routeY += 23;
                 }
             } catch (IOException exception) {
@@ -98,6 +109,21 @@ public final class PersonalToolsScreen extends Screen {
                 this.minecraft.setScreen(new TrapKitScreen()))
                 .bounds(center - 70, this.height - 34, 140, 20).build());
         refreshSummary();
+    }
+
+    private void deleteLatestNote() {
+        try {
+            var notes = PersonalToolsStore.notes();
+            if (notes.isEmpty()) {
+                message = "No notes to delete";
+                return;
+            }
+            PersonalToolsStore.deleteNote(notes.get(notes.size() - 1).id());
+            message = "Latest note deleted";
+            refreshSummary();
+        } catch (IOException exception) {
+            message = exception.getMessage();
+        }
     }
 
     private void saveNote() {
