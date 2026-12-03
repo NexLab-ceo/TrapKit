@@ -8,6 +8,7 @@ import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
