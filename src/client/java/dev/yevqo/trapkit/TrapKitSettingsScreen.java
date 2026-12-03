@@ -47,6 +47,7 @@ public final class TrapKitSettingsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
         graphics.drawCenteredString(this.font, "Pistons are never highlighted automatically",
                 this.width / 2, 48, 0xFF9AA4B2);
