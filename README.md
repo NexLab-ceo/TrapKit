@@ -93,6 +93,13 @@ gradle --no-daemon clean build
 
 The remapped mod JAR is produced in `build/libs/`. GitHub Actions runs the build and unit tests on pushes to `main`.
 
+## Install
+
+1. Install Minecraft 1.21.11 with Fabric Loader 0.20.1.
+2. Install Fabric API 0.141.6+1.21.11.
+3. Put `trapkit-0.1.0-dev.jar` in the client `.minecraft/mods/` folder.
+4. Launch the Fabric profile and press **K** in a world.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
