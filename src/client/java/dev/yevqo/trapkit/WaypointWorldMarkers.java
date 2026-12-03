@@ -39,7 +39,7 @@ public final class WaypointWorldMarkers {
 
     public static void submit() {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || client.options.hideGui) return;
+        if (client.player == null || client.level == null) return;
 
         String dimension = client.level.dimension().identifier().toString();
         for (var point : WaypointRuntime.worldWaypoints(dimension)) {
