@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
+import java.util.LinkedHashMap;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -27,7 +27,7 @@ public final class LitematicCodec {
             if (type != 10) throw new IOException("Not an NBT compound");
             in.readUTF();
             root = (Map<String, Object>) readPayload(in, 10);
-        } catch (ClassCastException | RuntimeException exception) {
+        } catch (RuntimeException exception) {
             throw new IOException("Invalid Litematica NBT: " + exception.getMessage(), exception);
         }
 
@@ -77,7 +77,7 @@ public final class LitematicCodec {
 
     public static void write(Path path, BlueprintModel model) throws IOException {
         if (model.blocks().size() > MAX_BLOCKS) throw new IOException("Blueprint exceeds export safety limit");
-        TreeMap<String, Integer> paletteIndex = new TreeMap<>();
+        Map<String, Integer> paletteIndex = new LinkedHashMap<>();
         paletteIndex.put("minecraft:air", 0);
         for (var block : model.blocks()) paletteIndex.putIfAbsent(block.state(), paletteIndex.size());
         List<String> palette = new ArrayList<>(paletteIndex.keySet());
