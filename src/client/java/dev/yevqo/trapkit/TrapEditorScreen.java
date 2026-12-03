@@ -135,6 +135,7 @@ public final class TrapEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 25, 0xFFF2F4F8);
         int y = 222;
         graphics.drawString(this.font, "Points (" + trap.points().size() + ")", this.width / 2 - 190, y, 0xFF9FC7FF);
