@@ -8,7 +8,6 @@ import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
@@ -81,8 +80,22 @@ public final class WaypointWorldMarkers {
             double distanceSquared = client.player.distanceToSqr(
                     marker.x() + 0.5, marker.y() + 0.5, marker.z() + 0.5);
             if (distanceSquared > MAX_DISTANCE_SQUARED) continue;
-            Gizmos.cuboid(new AABB(new BlockPos(marker.x(), marker.y(), marker.z())),
-                    GizmoStyle.stroke(marker.argb(), 2.0f));
+            BlockPos markerPos = new BlockPos(marker.x(), marker.y(), marker.z());
+            long phase = System.currentTimeMillis() / 250L;
+            switch (marker.style()) {
+                case FILLED -> Gizmos.cuboid(new AABB(markerPos),
+                        GizmoStyle.strokeAndFill(marker.argb(), 1.0f, (marker.argb() & 0x00FFFFFF) | 0x66000000));
+                case PULSE -> {
+                    int alpha = (int) (48 + (phase % 4) * 28);
+                    int fill = (marker.argb() & 0x00FFFFFF) | (alpha << 24);
+                    Gizmos.cuboid(new AABB(markerPos), GizmoStyle.strokeAndFill(marker.argb(), 2.0f, fill));
+                }
+                case BEAM -> Gizmos.cuboid(new AABB(marker.x(), marker.y(), marker.z(),
+                                marker.x() + 1.0, marker.y() + 6.0, marker.z() + 1.0),
+                        GizmoStyle.strokeAndFill(marker.argb(), 2.0f, 0x1833AAFF));
+                case LABEL, OUTLINE -> Gizmos.cuboid(new AABB(markerPos),
+                        GizmoStyle.stroke(marker.argb(), 2.0f));
+            }
         }
     }
 }
