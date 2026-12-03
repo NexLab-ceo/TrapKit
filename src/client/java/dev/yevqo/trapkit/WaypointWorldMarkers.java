@@ -36,16 +36,23 @@ public final class WaypointWorldMarkers {
         if (client.player == null || client.level == null || client.options.hideGui) return;
 
         String dimension = client.level.dimension().identifier().toString();
-        for (var point : WaypointRuntime.visibleWaypoints(dimension)) {
+        for (var point : WaypointRuntime.worldWaypoints(dimension)) {
             double distanceSquared = client.player.distanceToSqr(point.x(), point.y(), point.z());
             if (distanceSquared > MAX_DISTANCE_SQUARED) continue;
 
             BlockPos pos = BlockPos.containing(point.x(), point.y(), point.z());
             int stroke = point.argb();
             int fill = (stroke & 0x00FFFFFF) | 0x38000000;
-            GizmoProperties properties = Gizmos.cuboid(
-                    new AABB(pos), GizmoStyle.strokeAndFill(stroke, 2.0f, fill));
-            if (point.renderThroughWalls()) properties.setAlwaysOnTop();
+            var boxes = point.blockModelBoxes().isEmpty()
+                    ? java.util.List.of(new dev.yevqo.trapkit.data.WWaypointsImporter.Box(0, 0, 0, 1, 1, 1))
+                    : point.blockModelBoxes();
+            for (var box : boxes) {
+                GizmoProperties properties = Gizmos.cuboid(
+                        new AABB(pos.getX() + box.minX(), pos.getY() + box.minY(), pos.getZ() + box.minZ(),
+                                pos.getX() + box.maxX(), pos.getY() + box.maxY(), pos.getZ() + box.maxZ()),
+                        GizmoStyle.strokeAndFill(stroke, 2.0f, fill));
+                if (point.renderThroughWalls()) properties.setAlwaysOnTop();
+            }
         }
 
         if (TrapKitConfig.get().showRouteMarkers) RouteRuntime.active().ifPresent(route -> {
