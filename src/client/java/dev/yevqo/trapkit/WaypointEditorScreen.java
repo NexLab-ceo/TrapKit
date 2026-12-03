@@ -1,7 +1,7 @@
 package dev.yevqo.trapkit;
 
-import dev.yevqo.trapkit.data.WWaypointProfileStore;
-import dev.yevqo.trapkit.data.WWaypointProfileStore.Profile;
+import dev.yevqo.trapkit.data.WaypointProfileStore;
+import dev.yevqo.trapkit.data.WaypointProfileStore.Profile;
 import dev.yevqo.trapkit.data.WWaypointsImporter;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.gui.GuiGraphics;
@@ -60,7 +60,7 @@ public final class WaypointEditorScreen extends Screen {
                     dimension, player.getX(), player.getY(), player.getZ(), argb,
                     "minecraft:grass_block", "Custom", "", "both", false, false, false,
                     "", false, List.of(new WWaypointsImporter.Box(0, 0, 0, 1, 1, 1)));
-            WWaypointProfileStore.addWaypoint(profileKey, waypoint);
+            WaypointProfileStore.addWaypoint(profileKey, waypoint);
             WaypointRuntime.reload();
             nameInput.setValue("");
             message = "Waypoint added";
