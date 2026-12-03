@@ -39,6 +39,25 @@ public final class WaypointEditorScreen extends Screen {
         addRenderableWidget(colorInput);
         addRenderableWidget(Button.builder(Component.literal("Add current position"), button -> addCurrentPosition())
                 .bounds(center - 180, 82, 180, 22).build());
+        var profile = WaypointRuntime.profiles().stream()
+                .filter(p -> p.key().equals(profileKey)).findFirst().orElse(null);
+        if (profile != null) {
+            int rowY = 112;
+            for (var point : profile.waypoints()) {
+                if (rowY > this.height - 60) break;
+                var pointId = point.id();
+                addRenderableWidget(Button.builder(Component.literal("Delete: " + point.name()), button -> {
+                    try {
+                        WaypointProfileStore.deleteWaypoint(profileKey, pointId);
+                        WaypointRuntime.reload();
+                        this.minecraft.setScreen(new WaypointEditorScreen(profileKey));
+                    } catch (IOException exception) {
+                        message = exception.getMessage();
+                    }
+                }).bounds(center - 180, rowY, 360, 18).build());
+                rowY += 20;
+            }
+        }
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new WaypointProfilesScreen()))
                 .bounds(center + 70, this.height - 34, 110, 20).build());
