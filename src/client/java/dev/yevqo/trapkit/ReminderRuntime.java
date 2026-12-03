@@ -10,10 +10,11 @@ import java.util.Set;
 /** Emits each due local reminder once per client session. */
 public final class ReminderRuntime {
     private static final Set<String> SHOWN = new HashSet<>();
+    private static int ticks;
     private ReminderRuntime() {}
 
     public static void tick(net.minecraft.client.Minecraft client) {
-        if (client.player == null) return;
+        if (client.player == null || ++ticks % 20 != 0) return;
         try {
             long now = System.currentTimeMillis();
             for (PersonalToolsStore.Note note : PersonalToolsStore.notes()) {
