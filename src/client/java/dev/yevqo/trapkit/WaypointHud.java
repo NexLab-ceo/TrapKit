@@ -41,6 +41,23 @@ public final class WaypointHud {
                             y += 11;
                         }
                     }
+                    var manual = WaypointWorldMarkers.manualMarkers().stream()
+                            .filter(marker -> marker.dimension().equals(dimension))
+                            .sorted(Comparator.comparingDouble(marker -> client.player.distanceToSqr(
+                                    marker.x() + 0.5, marker.y() + 0.5, marker.z() + 0.5)))
+                            .limit(3).toList();
+                    if (!manual.isEmpty()) {
+                        y += 5;
+                        graphics.drawString(client.font, "Block markers", x, y, 0xFF53C8FF, true);
+                        y += 12;
+                        for (var marker : manual) {
+                            double distance = Math.sqrt(client.player.distanceToSqr(
+                                    marker.x() + 0.5, marker.y() + 0.5, marker.z() + 0.5));
+                            graphics.drawString(client.font, marker.name() + "  " + Math.round(distance) + "m",
+                                    x, y, marker.argb(), true);
+                            y += 11;
+                        }
+                    }
                     var next = RouteRuntime.nextPoint();
                     if (next.isPresent() && next.get().dimension().equals(dimension)) {
                         var point = next.get();
