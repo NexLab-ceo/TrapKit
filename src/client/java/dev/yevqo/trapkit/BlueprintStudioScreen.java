@@ -45,6 +45,14 @@ public final class BlueprintStudioScreen extends Screen {
             BlueprintRuntime.set(new BlueprintModel("Untitled blueprint", 1, 1, 1, java.util.List.of()));
             message = "Created empty blueprint";
         }).bounds(center + 5, 104, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Rotate model 90°"), button -> {
+            BlueprintRuntime.rotateModel();
+            message = "Model rotated";
+        }).bounds(center - 190, 130, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Mirror model"), button -> {
+            BlueprintRuntime.mirrorModel();
+            message = "Model mirrored";
+        }).bounds(center + 5, 130, 185, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Ghost preview: " + (BlueprintRuntime.ghostPreview() ? "ON" : "OFF")),
                 button -> {
                     BlueprintRuntime.toggleGhostPreview();
@@ -177,11 +185,11 @@ public final class BlueprintStudioScreen extends Screen {
             BlueprintModel model = active.get();
             graphics.drawString(this.font, model.name() + " • " + model.sizeX() + "×" + model.sizeY()
                     + "×" + model.sizeZ() + " • " + model.blocks().size() + " blocks",
-                    this.width / 2 - 190, 132, 0xFF9FC7FF);
+                    this.width / 2 - 190, 157, 0xFF9FC7FF);
             int scale = Math.max(5, Math.min(12, 180 / Math.max(1,
                     Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))));
             int centerX = this.width / 2;
-            int centerY = 250;
+            int centerY = 270;
             var blocks = model.blocks().stream()
                     .filter(b -> BlueprintRuntime.layer() < 0 || b.y() == BlueprintRuntime.layer())
                     .sorted(Comparator.comparingInt(b -> b.x() + b.z() + b.y()))
