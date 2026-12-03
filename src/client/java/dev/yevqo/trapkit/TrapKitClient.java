@@ -3,6 +3,7 @@ package dev.yevqo.trapkit;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.yevqo.trapkit.data.BlockMarker;
 import dev.yevqo.trapkit.data.BlockMarkerStore;
+import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -27,6 +28,16 @@ public final class TrapKitClient implements ClientModInitializer {
     private static final KeyMapping MARK_BLOCK = KeyBindingHelper.registerKeyBinding(
             new KeyMapping("key.trapkit.mark_block", InputConstants.Type.KEYSYM,
                     InputConstants.KEY_M, CATEGORY)
+    );
+
+    private static final KeyMapping SELECTION_POS1 = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.trapkit.selection_pos1", InputConstants.Type.KEYSYM,
+                    InputConstants.KEY_J, CATEGORY)
+    );
+
+    private static final KeyMapping SELECTION_POS2 = KeyBindingHelper.registerKeyBinding(
+            new KeyMapping("key.trapkit.selection_pos2", InputConstants.Type.KEYSYM,
+                    InputConstants.KEY_L, CATEGORY)
     );
 
     private static final KeyMapping OPEN_MENU = KeyBindingHelper.registerKeyBinding(
@@ -57,6 +68,24 @@ public final class TrapKitClient implements ClientModInitializer {
                 lastProfileIdentity = identity;
             }
             WaypointWorldMarkers.submit();
+            while (client.screen == null && SELECTION_POS1.consumeClick()) {
+                if (client.level != null && client.hitResult instanceof BlockHitResult hit) {
+                    BlockPos pos = hit.getBlockPos();
+                    BlueprintRuntime.setSelectionStart(pos.getX(), pos.getY(), pos.getZ(),
+                            client.level.dimension().identifier().toString());
+                    if (client.player != null) client.player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal("TrapKit: selection point 1 set at " + pos), false);
+                }
+            }
+            while (client.screen == null && SELECTION_POS2.consumeClick()) {
+                if (client.level != null && client.hitResult instanceof BlockHitResult hit) {
+                    BlockPos pos = hit.getBlockPos();
+                    BlueprintRuntime.setSelectionEnd(pos.getX(), pos.getY(), pos.getZ(),
+                            client.level.dimension().identifier().toString());
+                    if (client.player != null) client.player.displayClientMessage(
+                            net.minecraft.network.chat.Component.literal("TrapKit: selection point 2 set at " + pos), false);
+                }
+            }
             while (client.screen == null && MARK_BLOCK.consumeClick()) {
                 if (client.player != null && client.level != null
                         && client.hitResult instanceof BlockHitResult hit) {
