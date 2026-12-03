@@ -20,6 +20,7 @@ public final class BlueprintStudioScreen extends Screen {
     private EditBox pathInput;
     private String message = "";
     private int rotation;
+    private float zoom = 1.0f;
 
     public BlueprintStudioScreen() {
         super(Component.literal("Blueprint Studio"));
@@ -33,13 +34,13 @@ public final class BlueprintStudioScreen extends Screen {
         pathInput.setHint(Component.literal("Absolute path to .tktrap or .litematic"));
         addRenderableWidget(pathInput);
         addRenderableWidget(Button.builder(Component.literal("Import"), button -> importFile())
-                .bounds(center - 190, 78, 80, 20).build());
+                .bounds(center - 190, 78, 70, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Export .tktrap"), button -> exportTkTrap())
-                .bounds(center - 105, 78, 115, 20).build());
+                .bounds(center - 115, 78, 110, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Export .litematic"), button -> exportLitematic())
-                .bounds(center + 15, 78, 125, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Rotate preview"), button -> rotation = (rotation + 1) % 4)
-                .bounds(center + 145, 78, 45, 20).build());
+                .bounds(center, 78, 120, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("View rotate"), button -> rotation = (rotation + 1) % 4)
+                .bounds(center + 125, 78, 65, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Capture region (J / L)"), button -> captureSelection())
                 .bounds(center - 190, 104, 185, 20).build());
         addRenderableWidget(Button.builder(Component.literal("New empty blueprint"), button -> {
@@ -59,6 +60,10 @@ public final class BlueprintStudioScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Open library"), button ->
                 this.minecraft.setScreen(new BlueprintLibraryScreen()))
                 .bounds(center + 5, 156, 185, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zoom −"), button -> zoom = Math.max(0.5f, zoom - 0.25f))
+                .bounds(center - 190, this.height - 90, 85, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Zoom +"), button -> zoom = Math.min(2.5f, zoom + 0.25f))
+                .bounds(center - 100, this.height - 90, 85, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Ghost preview: " + (BlueprintRuntime.ghostPreview() ? "ON" : "OFF")),
                 button -> {
                     BlueprintRuntime.toggleGhostPreview();
@@ -203,8 +208,8 @@ public final class BlueprintStudioScreen extends Screen {
             graphics.drawString(this.font, model.name() + " • " + model.sizeX() + "×" + model.sizeY()
                     + "×" + model.sizeZ() + " • " + model.blocks().size() + " blocks",
                     this.width / 2 - 190, 182, 0xFF9FC7FF);
-            int scale = Math.max(5, Math.min(12, 180 / Math.max(1,
-                    Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))));
+            int scale = Math.max(3, Math.round(Math.max(5, Math.min(12, 180 / Math.max(1,
+                    Math.max(model.sizeX(), Math.max(model.sizeY(), model.sizeZ())))) * zoom));
             int centerX = this.width / 2;
             int centerY = 290;
             var blocks = model.blocks().stream()
@@ -226,8 +231,17 @@ public final class BlueprintStudioScreen extends Screen {
                 if (sx < 8 || sx > this.width - 8 || sy < 125 || sy > this.height - 90) continue;
                 drawCube(graphics, sx, sy, scale, colorFor(block.state()));
             }
+            var materials = model.blocks().stream()
+                    .collect(java.util.stream.Collectors.groupingBy(BlueprintModel.BlueprintBlock::state,
+                            java.util.stream.Collectors.counting()));
+            String materialSummary = materials.entrySet().stream()
+                    .sorted(java.util.Map.Entry.<String, Long>comparingByValue().reversed())
+                    .limit(3).map(entry -> entry.getKey() + " ×" + entry.getValue())
+                    .collect(java.util.stream.Collectors.joining("  •  "));
+            graphics.drawString(this.font, "Materials: " + materialSummary,
+                    this.width / 2 - 190, this.height - 130, 0xFF9AA4B2);
             graphics.drawString(this.font, "Preview cap: 900 blocks • rotate changes camera • layer filters Y",
-                    this.width / 2 - 190, this.height - 88, 0xFF9AA4B2);
+                    this.width / 2 - 190, this.height - 110, 0xFF9AA4B2);
         } else {
             graphics.drawCenteredString(this.font, "No blueprint loaded", this.width / 2, 190, 0xFF9AA4B2);
             graphics.drawCenteredString(this.font, "Import a .tktrap / .litematic file or capture a region with J and L",
