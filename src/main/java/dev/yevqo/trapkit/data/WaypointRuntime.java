@@ -3,6 +3,7 @@ package dev.yevqo.trapkit.data;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Locale;
 
 /** Client runtime cache for isolated imported waypoint profiles. */
 public final class WaypointRuntime {
@@ -41,11 +42,11 @@ public final class WaypointRuntime {
     /** Select a profile when its folder/name matches the connected server or local world. */
     public static boolean selectForIdentity(String identity) {
         if (identity == null || identity.isBlank()) return false;
-        String normalized = identity.trim().replace('\\\\', '/').toLowerCase(java.util.Locale.ROOT);
+        String normalized = normalizeIdentity(identity);
         return profiles.stream()
                 .filter(profile -> {
-                    String key = profile.key().replace('\\\\', '/').toLowerCase(java.util.Locale.ROOT);
-                    String name = profile.name().replace('\\\\', '/').toLowerCase(java.util.Locale.ROOT);
+                    String key = normalizeIdentity(profile.key());
+                    String name = normalizeIdentity(profile.name());
                     return key.equals(normalized) || name.equals(normalized)
                             || key.endsWith("/" + normalized) || name.endsWith("/" + normalized)
                             || key.contains("/" + normalized + "/");
@@ -55,6 +56,10 @@ public final class WaypointRuntime {
                     activeProfileKey = profile.key();
                     return true;
                 }).orElse(false);
+    }
+
+    private static String normalizeIdentity(String value) {
+        return value.trim().replace((char) 92, '/').toLowerCase(Locale.ROOT);
     }
 
     public static List<WWaypointsImporter.ImportedWaypoint> visibleWaypoints(String dimension) {
