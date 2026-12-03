@@ -36,15 +36,15 @@ public final class TrapManagerScreen extends Screen {
             if (y > this.height - 105) break;
             String label = trap.name() + "  •  " + trap.type() + "  •  " + trap.status()
                     + "  •  " + trap.points().size() + " points";
-            addRenderableWidget(Button.builder(Component.literal(label), button -> cycleStatus(trap))
+            addRenderableWidget(Button.builder(Component.literal(label), button -> this.minecraft.setScreen(new TrapEditorScreen(trap)))
                     .bounds(center - 190, y, 380, 22).build());
             y += 27;
         }
 
         addRenderableWidget(Button.builder(Component.literal("+ New lava trap"), button -> {
             try {
-                TrapStore.create("New trap", TrapType.LAVA);
-                this.minecraft.setScreen(new TrapManagerScreen());
+                TrapRecord created = TrapStore.create("New trap", TrapType.LAVA);
+                this.minecraft.setScreen(new TrapEditorScreen(created));
             } catch (IOException exception) {
                 error = exception.getMessage();
             }
