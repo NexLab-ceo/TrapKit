@@ -5,6 +5,7 @@ import dev.yevqo.trapkit.data.BlockMarker;
 import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.WaypointRuntime;
+import dev.yevqo.trapkit.data.TrapKitConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -51,6 +52,7 @@ public final class TrapKitClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        TrapKitConfig.load();
         WaypointRuntime.reload();
         WaypointWorldMarkers.reloadManualMarkers();
         WaypointHud.register();
@@ -68,6 +70,7 @@ public final class TrapKitClient implements ClientModInitializer {
                 lastProfileIdentity = identity;
             }
             ReminderRuntime.tick(client);
+            AutoBlockHighlight.tick();
             WaypointWorldMarkers.submit();
             while (client.screen == null && SELECTION_POS1.consumeClick()) {
                 if (client.level != null && client.hitResult instanceof BlockHitResult hit) {
