@@ -1,6 +1,7 @@
 package dev.yevqo.trapkit;
 
 import dev.yevqo.trapkit.data.PersonalToolsStore;
+import dev.yevqo.trapkit.data.RouteRuntime;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -62,6 +63,22 @@ public final class PersonalToolsScreen extends Screen {
                     .bounds(center + 66, 62, 104, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Add current position"), button -> addRoutePoint())
                     .bounds(center - 170, 88, 170, 22).build());
+            try {
+                int routeY = 118;
+                for (PersonalToolsStore.Route route : PersonalToolsStore.routes()) {
+                    if (routeY > this.height - 65) break;
+                    addRenderableWidget(Button.builder(Component.literal(
+                            (RouteRuntime.active().map(active -> active.id().equals(route.id())).orElse(false) ? "▶ " : "")
+                                    + route.name() + " • " + route.points().size() + " points"),
+                            button -> {
+                                RouteRuntime.select(route.id());
+                                this.minecraft.setScreen(new PersonalToolsScreen(Mode.ROUTES));
+                            }).bounds(center - 170, routeY, 340, 20).build());
+                    routeY += 23;
+                }
+            } catch (IOException exception) {
+                message = exception.getMessage();
+            }
         } else if (mode == Mode.EXPLORER) {
             addRenderableWidget(Button.builder(Component.literal("Record current location"), button -> recordVisit())
                     .bounds(center - 170, 62, 340, 22).build());
@@ -91,7 +108,9 @@ public final class PersonalToolsScreen extends Screen {
 
     private void createRoute() {
         try {
-            PersonalToolsStore.createRoute(titleInput.getValue().isBlank() ? "Route" : titleInput.getValue().trim());
+            PersonalToolsStore.Route route = PersonalToolsStore.createRoute(
+                    titleInput.getValue().isBlank() ? "Route" : titleInput.getValue().trim());
+            RouteRuntime.select(route.id());
             message = "Route created";
         } catch (IOException exception) {
             message = exception.getMessage();
@@ -106,15 +125,17 @@ public final class PersonalToolsScreen extends Screen {
         try {
             List<PersonalToolsStore.Route> routes = PersonalToolsStore.routes();
             PersonalToolsStore.Route route;
-            if (routes.isEmpty()) {
+            route = RouteRuntime.active().orElseGet(() ->
+                    routes.isEmpty() ? null : routes.get(routes.size() - 1));
+            if (route == null) {
                 route = PersonalToolsStore.createRoute("Route");
-            } else {
-                route = routes.get(routes.size() - 1);
+                RouteRuntime.select(route.id());
             }
             var pos = this.minecraft.player.blockPosition();
             PersonalToolsStore.addRoutePoint(route.id(), new PersonalToolsStore.RoutePoint(
                     this.minecraft.level.dimension().identifier().toString(),
                     pos.getX(), pos.getY(), pos.getZ(), "Point " + (route.points().size() + 1)));
+            RouteRuntime.select(route.id());
             message = "Position added to " + route.name();
         } catch (IOException exception) {
             message = exception.getMessage();
