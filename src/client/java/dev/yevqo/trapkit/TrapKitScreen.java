@@ -39,7 +39,11 @@ public final class TrapKitScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal(name), button -> {
                 if (index == 0) this.minecraft.setScreen(new WaypointProfilesScreen());
                 else if (index == 1) this.minecraft.setScreen(new TrapManagerScreen());
-                else this.minecraft.setScreen(new TrapKitModuleScreen(name, MODULES[index][1]));
+                else if (index == 2) this.minecraft.setScreen(new BlueprintStudioScreen());
+                else if (index == 3) this.minecraft.setScreen(new PersonalToolsScreen(PersonalToolsScreen.Mode.ROUTES));
+                else if (index == 4) this.minecraft.setScreen(new PersonalToolsScreen(PersonalToolsScreen.Mode.EXPLORER));
+                else if (index == 5) this.minecraft.setScreen(new PersonalToolsScreen(PersonalToolsScreen.Mode.INVENTORY));
+                else if (index == 6) this.minecraft.setScreen(new PersonalToolsScreen(PersonalToolsScreen.Mode.NOTES));
             }).bounds(x, y, buttonWidth, 22).build());
         }
 
