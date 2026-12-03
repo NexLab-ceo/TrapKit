@@ -85,6 +85,13 @@ TrapKit — клиентский мод для Fabric Minecraft **1.21.11**. О�
 
 Готовый JAR появляется в build/libs/. GitHub Actions запускает сборку и unit-тесты.
 
+## Установка
+
+1. Установи Minecraft 1.21.11 с Fabric Loader 0.20.1.
+2. Установи Fabric API 0.141.6+1.21.11.
+3. Помести trapkit-0.1.0-dev.jar в папку .minecraft/mods/ на клиенте.
+4. Запусти профиль Fabric и нажми **K** в мире.
+
 ## Лицензия
 
 MIT — см. LICENSE.
