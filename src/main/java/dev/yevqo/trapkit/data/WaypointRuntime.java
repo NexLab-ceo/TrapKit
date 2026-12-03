@@ -59,7 +59,13 @@ public final class WaypointRuntime {
     }
 
     private static String normalizeIdentity(String value) {
-        return value.trim().replace((char) 92, '/').toLowerCase(Locale.ROOT);
+        String normalized = value.trim().replace((char) 92, '/').toLowerCase(Locale.ROOT);
+        if (normalized.indexOf(':') == normalized.lastIndexOf(':') && normalized.contains(":")) {
+            int separator = normalized.lastIndexOf(':');
+            if (normalized.substring(separator + 1).matches("[0-9]+")) normalized = normalized.substring(0, separator);
+        }
+        while (normalized.endsWith("/")) normalized = normalized.substring(0, normalized.length() - 1);
+        return normalized;
     }
 
     public static List<WWaypointsImporter.ImportedWaypoint> visibleWaypoints(String dimension) {
@@ -67,6 +73,20 @@ public final class WaypointRuntime {
                 .filter(w -> !w.hidden())
                 .filter(w -> w.dimension().equals(dimension))
                 .toList()).orElseGet(List::of);
+    }
+
+    public static List<WWaypointsImporter.ImportedWaypoint> hudWaypoints(String dimension) {
+        return visibleWaypoints(dimension).stream()
+                .filter(w -> w.displayMode().equalsIgnoreCase("both")
+                        || w.displayMode().equalsIgnoreCase("hud"))
+                .toList();
+    }
+
+    public static List<WWaypointsImporter.ImportedWaypoint> worldWaypoints(String dimension) {
+        return visibleWaypoints(dimension).stream()
+                .filter(w -> w.displayMode().equalsIgnoreCase("both")
+                        || w.displayMode().equalsIgnoreCase("world"))
+                .toList();
     }
 
     public static String lastError() {
