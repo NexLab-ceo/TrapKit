@@ -1,5 +1,7 @@
 {
   "key.category.trapkit.main": "TrapKit",
   "key.trapkit.open_menu": "Open TrapKit menu",
-  "key.trapkit.mark_block": "Mark targeted block"
+  "key.trapkit.mark_block": "Mark targeted block",
+  "key.trapkit.selection_pos1": "Set blueprint selection point 1",
+  "key.trapkit.selection_pos2": "Set blueprint selection point 2"
 }
