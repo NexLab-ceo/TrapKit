@@ -70,6 +70,7 @@ public final class TrapKitClient implements ClientModInitializer {
                 lastProfileIdentity = identity;
             }
             ReminderRuntime.tick(client);
+            InventoryAssistantRuntime.tick(client);
             AutoBlockHighlight.tick();
             WaypointWorldMarkers.submit();
             while (client.screen == null && SELECTION_POS1.consumeClick()) {
