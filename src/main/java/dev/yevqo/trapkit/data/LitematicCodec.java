@@ -101,7 +101,8 @@ public final class LitematicCodec {
                 new GZIPOutputStream(Files.newOutputStream(path))))) {
             out.writeByte(10); out.writeUTF("");
             writeInt(out, "Version", 6);
-            writeInt(out, "MinecraftDataVersion", 4189);
+            writeInt(out, "MinecraftDataVersion",
+                    net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
             writeCompoundStart(out, "Metadata");
             writeString(out, "Name", model.name());
             writeString(out, "Author", "TrapKit");
@@ -122,7 +123,21 @@ public final class LitematicCodec {
             out.writeByte(9); out.writeUTF("BlockStatePalette"); out.writeByte(10); out.writeInt(palette.size());
             for (String state : palette) {
                 writeCompoundStart(out, "");
-                writeString(out, "Name", state);
+                int propertyStart = state.indexOf('[');
+                String blockName = propertyStart < 0 ? state : state.substring(0, propertyStart);
+                writeString(out, "Name", blockName);
+                if (propertyStart >= 0 && state.endsWith("]")) {
+                    String propertyText = state.substring(propertyStart + 1, state.length() - 1);
+                    if (!propertyText.isBlank()) {
+                        writeCompoundStart(out, "Properties");
+                        for (String property : propertyText.split(",")) {
+                            int separator = property.indexOf('=');
+                            if (separator > 0) writeString(out, property.substring(0, separator).trim(),
+                                    property.substring(separator + 1).trim());
+                        }
+                        writeCompoundEnd(out);
+                    }
+                }
                 writeCompoundEnd(out);
             }
             out.writeByte(12); out.writeUTF("BlockStates"); out.writeInt(packed.length);
@@ -178,8 +193,16 @@ public final class LitematicCodec {
     private static Number number(Object o) { return o instanceof Number n ? n : 0; }
     private static long[] longs(Object o) { return o instanceof long[] a ? a : new long[0]; }
     private static String stateName(Object o) {
-        Object name = map(o).get("Name");
-        return name instanceof String s ? s : "minecraft:air";
+        Map<?, ?> state = map(o);
+        Object name = state.get("Name");
+        if (!(name instanceof String blockName)) return "minecraft:air";
+        Map<?, ?> properties = map(state.get("Properties"));
+        if (properties.isEmpty()) return blockName;
+        List<String> entries = new ArrayList<>();
+        properties.entrySet().stream()
+                .sorted(java.util.Comparator.comparing(entry -> String.valueOf(entry.getKey())))
+                .forEach(entry -> entries.add(entry.getKey() + "=" + entry.getValue()));
+        return blockName + "[" + String.join(",", entries) + "]";
     }
 
     private static void writeInt(DataOutputStream o, String n, int v) throws IOException { o.writeByte(3); o.writeUTF(n); o.writeInt(v); }
