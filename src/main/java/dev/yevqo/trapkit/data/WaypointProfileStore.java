@@ -81,7 +81,11 @@ public final class WaypointProfileStore {
 
 
     public static Profile createEmptyProfile(String key, String name, String dimension) throws IOException {
-        Profile profile = new Profile(safeKey(key), name, "manual", dimension,
+        String safe = safeKey(key);
+        for (Profile existing : loadAll()) {
+            if (existing.key().equals(safe)) return existing;
+        }
+        Profile profile = new Profile(safe, name, "manual", dimension,
                 Instant.now().toString(), List.of());
         save(profile);
         return profile;
