@@ -23,6 +23,8 @@ public final class WaypointWorldMarkers {
 
     private WaypointWorldMarkers() {}
 
+    public static List<BlockMarker> manualMarkers() { return manualMarkers; }
+
     public static void reloadManualMarkers() {
         try {
             manualMarkers = BlockMarkerStore.load();
