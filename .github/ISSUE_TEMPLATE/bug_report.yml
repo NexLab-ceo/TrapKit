@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a reproducible TrapKit problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: TrapKit version or commit
+      placeholder: 0.1.0-dev / commit SHA
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: Minecraft and Fabric versions
+      placeholder: Minecraft 1.21.11, Fabric Loader 0.20.1
+    validations:
+      required: true
+  - type: dropdown
+    id: server
+    attributes:
+      label: Environment
+      options:
+        - Singleplayer
+        - Vanilla server
+        - Paper server
+        - Spigot server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include exact steps and expected/actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Remove private information, IP addresses and tokens before posting.
+    validations:
+      required: false
