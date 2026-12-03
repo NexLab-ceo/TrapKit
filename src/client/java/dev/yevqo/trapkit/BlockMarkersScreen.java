@@ -32,7 +32,8 @@ public final class BlockMarkersScreen extends Screen {
         int center = this.width / 2;
         for (BlockMarker marker : markers) {
             if (y > this.height - 70) break;
-            String label = marker.name() + "  [" + marker.x() + ", " + marker.y() + ", " + marker.z() + "]";
+            String label = marker.name() + "  [" + marker.x() + ", " + marker.y() + ", " + marker.z()
+                    + "]  •  " + marker.style();
             addRenderableWidget(Button.builder(Component.literal(label), button -> {
                 var styles = BlockMarker.HighlightStyle.values();
                 var next = styles[(marker.style().ordinal() + 1) % styles.length];
