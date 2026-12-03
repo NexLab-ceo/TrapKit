@@ -147,12 +147,6 @@ public final class TrapEditorScreen extends Screen {
         }
         y += 4;
         graphics.drawString(this.font, "Checklist (" + trap.checklist().size() + ")", this.width / 2 - 190, y, 0xFF9FC7FF);
-        y += 14;
-        for (String item : trap.checklist()) {
-            if (y > this.height - 55) break;
-            graphics.drawString(this.font, "• " + item, this.width / 2 - 190, y, 0xFFD5DCE6, false);
-            y += 12;
-        }
         if (trap.lastChecked() != null) {
             graphics.drawString(this.font, "Inspections: " + trap.checkHistory().size()
                     + " • Last checked: " + trap.lastChecked(), this.width / 2 - 190,
