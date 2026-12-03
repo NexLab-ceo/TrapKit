@@ -45,6 +45,7 @@ public final class WaypointEditorScreen extends Screen {
             int rowY = 112;
             for (var point : profile.waypoints()) {
                 if (rowY > this.height - 60) break;
+                if (point.locked()) { rowY += 20; continue; }
                 var pointId = point.id();
                 addRenderableWidget(Button.builder(Component.literal("Delete: " + point.name()), button -> {
                     try {
