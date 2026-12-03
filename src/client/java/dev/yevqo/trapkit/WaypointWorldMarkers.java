@@ -3,6 +3,7 @@ package dev.yevqo.trapkit;
 import dev.yevqo.trapkit.data.BlockMarker;
 import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.RouteRuntime;
+import dev.yevqo.trapkit.data.TrapKitConfig;
 import dev.yevqo.trapkit.data.BlockMarkerStore;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.Minecraft;
@@ -48,7 +49,7 @@ public final class WaypointWorldMarkers {
             if (point.renderThroughWalls()) properties.setAlwaysOnTop();
         }
 
-        RouteRuntime.active().ifPresent(route -> {
+        if (TrapKitConfig.get().showRouteMarkers) RouteRuntime.active().ifPresent(route -> {
             int index = 0;
             for (var point : route.points()) {
                 if (!point.dimension().equals(dimension)) continue;
