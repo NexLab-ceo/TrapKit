@@ -5,6 +5,7 @@ import dev.yevqo.trapkit.data.BlueprintRuntime;
 import dev.yevqo.trapkit.data.RouteRuntime;
 import dev.yevqo.trapkit.data.TrapKitConfig;
 import dev.yevqo.trapkit.data.BlockMarkerStore;
+import dev.yevqo.trapkit.data.ExplorerRuntime;
 import dev.yevqo.trapkit.data.WaypointRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -83,6 +84,17 @@ public final class WaypointWorldMarkers {
                 Gizmos.cuboid(new AABB(routePos), GizmoStyle.strokeAndFill(color, 2.0f, 0x285A9BFF));
             }
         });
+
+        int exploredCount = 0;
+        for (var visit : ExplorerRuntime.visits()) {
+            if (exploredCount >= 100) break;
+            if (!visit.dimension().equals(dimension)) continue;
+            if (client.player.distanceToSqr(visit.x() + 0.5, visit.y() + 0.5, visit.z() + 0.5)
+                    > MAX_DISTANCE_SQUARED) continue;
+            BlockPos explored = new BlockPos(visit.x(), visit.y(), visit.z());
+            Gizmos.cuboid(new AABB(explored), GizmoStyle.stroke(0xFFB58CFF, 1.0f));
+            exploredCount++;
+        }
 
         if (BlueprintRuntime.ghostPreview()) {
             BlueprintRuntime.active().ifPresent(model -> {
