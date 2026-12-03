@@ -2,6 +2,7 @@ package dev.yevqo.trapkit;
 
 import dev.yevqo.trapkit.data.PersonalToolsStore;
 import dev.yevqo.trapkit.data.RouteRuntime;
+import dev.yevqo.trapkit.data.ExplorerRuntime;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -39,6 +40,7 @@ public final class PersonalToolsScreen extends Screen {
     @Override
     protected void init() {
         if (mode == Mode.ROUTES) RouteRuntime.reload();
+        if (mode == Mode.EXPLORER) ExplorerRuntime.reload();
         int center = this.width / 2;
         if (mode == Mode.NOTES) {
             titleInput = new EditBox(this.font, center - 170, 62, 340, 20, Component.literal("Title"));
@@ -157,6 +159,7 @@ public final class PersonalToolsScreen extends Screen {
             PersonalToolsStore.addVisit(new PersonalToolsStore.Visit(
                     this.minecraft.level.dimension().identifier().toString(),
                     pos.getX(), pos.getY(), pos.getZ(), "Visited location", Instant.now().toString()));
+            ExplorerRuntime.reload();
             message = "Location recorded";
         } catch (IOException exception) {
             message = exception.getMessage();
