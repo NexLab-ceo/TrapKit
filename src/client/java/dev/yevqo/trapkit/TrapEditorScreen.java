@@ -77,7 +77,7 @@ public final class TrapEditorScreen extends Screen {
                 message = exception.getMessage();
             }
         }).bounds(left + 100, this.height - 34, 90, 20).build());
-        int checklistY = 236 + Math.min(trap.points().size(), 5) * 12;
+        int checklistY = 254 + Math.min(trap.points().size(), 5) * 12;
         for (int i = 0; i < trap.checklist().size(); i++) {
             if (checklistY > this.height - 60) break;
             final int itemIndex = i;
