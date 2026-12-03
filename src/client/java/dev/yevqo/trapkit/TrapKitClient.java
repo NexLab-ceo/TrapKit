@@ -101,7 +101,8 @@ public final class TrapKitClient implements ClientModInitializer {
                     BlockPos pos = hit.getBlockPos();
                     try {
                         BlockMarkerStore.add(new BlockMarker(null,
-                                client.level.getBlockState(pos).getBlock().toString(),
+                                net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                        .getKey(client.level.getBlockState(pos).getBlock()).toString(),
                                 client.level.dimension().identifier().toString(),
                                 pos.getX(), pos.getY(), pos.getZ(), 0xFF55D6FF,
                                 BlockMarker.HighlightStyle.OUTLINE));
