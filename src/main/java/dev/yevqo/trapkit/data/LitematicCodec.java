@@ -101,8 +101,7 @@ public final class LitematicCodec {
                 new GZIPOutputStream(Files.newOutputStream(path))))) {
             out.writeByte(10); out.writeUTF("");
             writeInt(out, "Version", 6);
-            writeInt(out, "MinecraftDataVersion",
-                    net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version());
+            writeInt(out, "MinecraftDataVersion", currentDataVersion());
             writeCompoundStart(out, "Metadata");
             writeString(out, "Name", model.name());
             writeString(out, "Author", "TrapKit");
@@ -203,6 +202,15 @@ public final class LitematicCodec {
                 .sorted(java.util.Comparator.comparing(entry -> String.valueOf(entry.getKey())))
                 .forEach(entry -> entries.add(entry.getKey() + "=" + entry.getValue()));
         return blockName + "[" + String.join(",", entries) + "]";
+    }
+
+    private static int currentDataVersion() {
+        try {
+            return net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version();
+        } catch (IllegalStateException exception) {
+            // Unit tests may run without Minecraft bootstrap; zero keeps the NBT payload readable.
+            return 0;
+        }
     }
 
     private static void writeInt(DataOutputStream o, String n, int v) throws IOException { o.writeByte(3); o.writeUTF(n); o.writeInt(v); }
