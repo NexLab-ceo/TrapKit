@@ -16,7 +16,7 @@ class LitematicCodecTest {
         BlueprintModel source = new BlueprintModel("Test", 4, 3, 2, List.of(
                 new BlueprintModel.BlueprintBlock(0, 0, 0, "minecraft:stone"),
                 new BlueprintModel.BlueprintBlock(3, 2, 1, "minecraft:oak_planks"),
-                new BlueprintModel.BlueprintBlock(1, 1, 0, "minecraft:glass")
+                new BlueprintModel.BlueprintBlock(1, 1, 0, "minecraft:oak_log[axis=y]")
         ));
         Path file = temp.resolve("roundtrip.litematic");
         LitematicCodec.write(file, source);
@@ -28,5 +28,6 @@ class LitematicCodecTest {
         assertEquals(3, loaded.blocks().size());
         assertTrue(loaded.blocks().stream().anyMatch(b -> b.x() == 3 && b.y() == 2
                 && b.z() == 1 && b.state().equals("minecraft:oak_planks")));
+        assertTrue(loaded.blocks().stream().anyMatch(b -> b.state().equals("minecraft:oak_log[axis=y]")));
     }
 }
