@@ -201,6 +201,7 @@ public final class BlueprintStudioScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 25, 0xFFF2F4F8);
         var active = BlueprintRuntime.active();
         if (active.isPresent()) {
