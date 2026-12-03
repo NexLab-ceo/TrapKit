@@ -265,6 +265,7 @@ public final class PersonalToolsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
         int y = mode == Mode.NOTES ? 198 : 122;
         for (String line : summaryLines()) {
