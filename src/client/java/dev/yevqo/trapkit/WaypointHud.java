@@ -22,7 +22,7 @@ public final class WaypointHud {
                             || !TrapKitConfig.get().waypointHud) return;
 
                     String dimension = client.level.dimension().identifier().toString();
-                    var nearest = WaypointRuntime.visibleWaypoints(dimension).stream()
+                    var nearest = WaypointRuntime.hudWaypoints(dimension).stream()
                             .sorted(Comparator.comparingDouble(point ->
                                     client.player.distanceToSqr(point.x(), point.y(), point.z())))
                             .limit(5)
