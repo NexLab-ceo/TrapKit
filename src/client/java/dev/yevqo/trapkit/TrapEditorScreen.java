@@ -77,6 +77,17 @@ public final class TrapEditorScreen extends Screen {
                 message = exception.getMessage();
             }
         }).bounds(left + 100, this.height - 34, 90, 20).build());
+        int checklistY = 236 + Math.min(trap.points().size(), 5) * 12;
+        for (int i = 0; i < trap.checklist().size(); i++) {
+            if (checklistY > this.height - 60) break;
+            final int itemIndex = i;
+            String prefix = trap.isChecklistCompleted(i) ? "✓ " : "□ ";
+            addRenderableWidget(Button.builder(Component.literal(prefix + trap.checklist().get(i)), button -> {
+                trap.toggleChecklist(itemIndex);
+                refresh();
+            }).bounds(left, checklistY, 370, 18).build());
+            checklistY += 20;
+        }
         addRenderableWidget(Button.builder(Component.literal("Back"), button ->
                 this.minecraft.setScreen(new TrapManagerScreen()))
                 .bounds(left + 280, this.height - 34, 90, 20).build());
@@ -141,6 +152,11 @@ public final class TrapEditorScreen extends Screen {
             if (y > this.height - 55) break;
             graphics.drawString(this.font, "• " + item, this.width / 2 - 190, y, 0xFFD5DCE6, false);
             y += 12;
+        }
+        if (trap.lastChecked() != null) {
+            graphics.drawString(this.font, "Inspections: " + trap.checkHistory().size()
+                    + " • Last checked: " + trap.lastChecked(), this.width / 2 - 190,
+                    this.height - 55, 0xFF9AA4B2);
         }
         if (!message.isBlank()) graphics.drawCenteredString(this.font, message, this.width / 2,
                 this.height - 55, 0xFF9FC7FF);
