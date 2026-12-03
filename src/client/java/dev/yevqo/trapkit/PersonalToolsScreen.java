@@ -196,9 +196,20 @@ public final class PersonalToolsScreen extends Screen {
                 case EXPLORER -> PersonalToolsStore.visits().stream().limit(8)
                         .map(v -> v.label() + " • " + v.x() + " " + v.y() + " " + v.z() + " • " + v.dimension())
                         .toList();
-                case INVENTORY -> PersonalToolsStore.equipmentSets().stream().limit(5)
-                        .map(s -> s.name() + " • " + s.items().size() + " items • " + s.capturedAt())
-                        .toList();
+                case INVENTORY -> {
+                    List<String> lines = new ArrayList<>();
+                    var sets = PersonalToolsStore.equipmentSets();
+                    if (!sets.isEmpty()) {
+                        var latest = sets.get(0);
+                        lines.add(latest.name() + " • " + latest.items().size() + " occupied slots");
+                        for (var item : latest.items()) {
+                            String durability = item.maxDamage() > 0
+                                    ? " • " + Math.max(0, 100 - item.damage() * 100 / item.maxDamage()) + "% durability" : "";
+                            lines.add(item.slot() + ": " + item.item() + " ×" + item.count() + durability);
+                        }
+                    }
+                    yield lines;
+                }
             };
         } catch (IOException exception) {
             message = exception.getMessage();
