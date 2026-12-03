@@ -53,6 +53,7 @@ public final class BlueprintLibraryScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        TrapKitUi.drawBackdrop(graphics, this.width, this.height);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 28, 0xFFF2F4F8);
         if (!message.isBlank()) graphics.drawCenteredString(this.font, message,
                 this.width / 2, this.height - 62, 0xFFFF7777);
