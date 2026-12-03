@@ -22,7 +22,8 @@ public final class LitematicCodec {
 
     public static BlueprintModel read(Path path) throws IOException {
         Map<String, Object> root;
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(path))))) {
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(
+                new GZIPInputStream(Files.newInputStream(path))))) {
             int type = in.readUnsignedByte();
             if (type != 10) throw new IOException("Not an NBT compound");
             in.readUTF();
@@ -33,14 +34,19 @@ public final class LitematicCodec {
 
         Object regionsValue = root.get("Regions");
         if (!(regionsValue instanceof Map<?, ?> regions)) throw new IOException("Litematica file has no Regions");
-        List<BlueprintModel.BlueprintBlock> blocks = new ArrayList<>();
-        int maxX = 0, maxY = 0, maxZ = 0;
+        record LocatedBlock(int x, int y, int z, String state) {}
+        List<LocatedBlock> located = new ArrayList<>();
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+
         for (Map.Entry<?, ?> regionEntry : regions.entrySet()) {
             if (!(regionEntry.getValue() instanceof Map<?, ?> region)) continue;
             Map<?, ?> size = map(region.get("Size"));
-            int sx = Math.abs(number(size.get("x")).intValue());
-            int sy = Math.abs(number(size.get("y")).intValue());
-            int sz = Math.abs(number(size.get("z")).intValue());
+            Map<?, ?> position = map(region.get("Position"));
+            int rawX = number(size.get("x")).intValue();
+            int rawY = number(size.get("y")).intValue();
+            int rawZ = number(size.get("z")).intValue();
+            int sx = Math.abs(rawX), sy = Math.abs(rawY), sz = Math.abs(rawZ);
             if (sx == 0 || sy == 0 || sz == 0) continue;
             long volume = (long) sx * sy * sz;
             if (volume > 2_000_000L) throw new IOException("Litematica region exceeds safety limit");
@@ -50,7 +56,10 @@ public final class LitematicCodec {
             int bits = Math.max(2, 32 - Integer.numberOfLeadingZeros(palette.size() - 1));
             int perLong = 64 / bits;
             long mask = (1L << bits) - 1L;
-            int limit = (int) Math.min(volume, MAX_BLOCKS - blocks.size());
+            int baseX = number(position.get("x")).intValue();
+            int baseY = number(position.get("y")).intValue();
+            int baseZ = number(position.get("z")).intValue();
+            int limit = (int) Math.min(volume, MAX_BLOCKS - located.size());
             for (int index = 0; index < limit; index++) {
                 int word = index / perLong;
                 if (word >= states.length) break;
@@ -60,19 +69,24 @@ public final class LitematicCodec {
                 String state = stateName(palette.get(paletteIndex));
                 if (state.endsWith(":air") || state.equals("minecraft:air")
                         || state.endsWith(":cave_air") || state.endsWith(":void_air")) continue;
-                int x = index % sx;
-                int z = (index / sx) % sz;
-                int y = index / (sx * sz);
-                blocks.add(new BlueprintModel.BlueprintBlock(x, y, z, state));
+                int localX = index % sx;
+                int localZ = (index / sx) % sz;
+                int localY = index / (sx * sz);
+                int x = baseX + (rawX < 0 ? -localX : localX);
+                int y = baseY + (rawY < 0 ? -localY : localY);
+                int z = baseZ + (rawZ < 0 ? -localZ : localZ);
+                located.add(new LocatedBlock(x, y, z, state));
+                minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
+                maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
             }
-            maxX = Math.max(maxX, sx);
-            maxY = Math.max(maxY, sy);
-            maxZ = Math.max(maxZ, sz);
-            if (blocks.size() >= MAX_BLOCKS) break;
+            if (located.size() >= MAX_BLOCKS) break;
         }
-        if (blocks.isEmpty()) throw new IOException("No supported blocks found in Litematica file");
-        return new BlueprintModel(path.getFileName().toString(), Math.max(1, maxX),
-                Math.max(1, maxY), Math.max(1, maxZ), blocks);
+        if (located.isEmpty()) throw new IOException("No supported blocks found in Litematica file");
+        List<BlueprintModel.BlueprintBlock> blocks = located.stream()
+                .map(b -> new BlueprintModel.BlueprintBlock(b.x() - minX, b.y() - minY,
+                        b.z() - minZ, b.state())).toList();
+        return new BlueprintModel(path.getFileName().toString(), maxX - minX + 1,
+                maxY - minY + 1, maxZ - minZ + 1, blocks);
     }
 
     public static void write(Path path, BlueprintModel model) throws IOException {
@@ -110,6 +124,10 @@ public final class LitematicCodec {
             writeLong(out, "TimeModified", System.currentTimeMillis());
             writeLong(out, "TotalVolume", volume);
             writeLong(out, "TotalBlocks", model.blocks().size());
+            writeInt(out, "RegionCount", 1);
+            writeCompoundStart(out, "EnclosingSize");
+            writeInt(out, "x", model.sizeX()); writeInt(out, "y", model.sizeY()); writeInt(out, "z", model.sizeZ());
+            writeCompoundEnd(out);
             writeCompoundEnd(out);
             writeCompoundStart(out, "Regions");
             writeCompoundStart(out, "TrapKit");
