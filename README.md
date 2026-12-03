@@ -37,6 +37,7 @@ TrapKit is a client-side Fabric mod for Minecraft **1.21.11**. It is designed to
 
 - Creates a blueprint from a selected region: aim at two corner blocks and press **J** and **L**, then use Capture region.
 - Imports and exports the JSON-based `.tktrap` format.
+- Includes a persistent user-managed blueprint library in `.minecraft/config/trapkit/blueprints/`; the library starts empty.
 - Includes a lightweight isometric block preview, Y-layer filter, rotation, mirroring and non-destructive ghost preview.
 - Imports and exports block-only Litematica `.litematic` NBT regions, including palette block-state properties and multiple regions.
 - Ghost preview never places blocks. It only renders translucent client-side markers.
